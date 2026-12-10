@@ -15,6 +15,7 @@
       --input-bg: #ffffff;
       --storage-bg: #f8fafc;
       --preview-bg: #e2e8f0;
+      --preview-height: 320px;
       --border: var(--border-color, #dce2ea);
       --text: var(--foreground, #1e293b);
       --muted: #475569;
@@ -227,6 +228,12 @@
       font-size: 0.8rem;
     }
 
+    .btn-xs {
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      border-radius: 4px;
+    }
+
     /* Canvas Theme Switch Pill in Preview Bar */
     .canvas-theme-switch {
       display: inline-flex;
@@ -255,27 +262,132 @@
       color: #fff;
     }
 
+    /* Canvas Zoom Control in Preview Bar */
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .zoom-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .zoom-btn:hover {
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .zoom-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .quick-size-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+
+    /* Layout Main Wrapper */
+    .app-main-layout {
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+
     /* Preview Sticky Area */
     .preview-section {
       background: var(--preview-bg);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: 10px 24px 6px 24px;
       position: sticky;
       top: 0;
       z-index: 20;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      transition: background 0.2s ease;
+      transition: background 0.2s ease, padding 0.2s ease;
+    }
+
+    .preview-section.is-unpinned {
+      position: static !important;
+      box-shadow: none !important;
+    }
+
+    .preview-section.is-collapsed {
+      padding: 7px 24px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .preview-section.is-collapsed .canvas-wrapper,
+    .preview-section.is-collapsed .preview-resizer,
+    .preview-section.is-collapsed .legend-pills,
+    .preview-section.is-collapsed .preview-height-controls,
+    .preview-section.is-collapsed .zoom-controls,
+    .preview-section.is-collapsed .canvas-theme-switch,
+    .preview-section.is-collapsed #canvasDimensionInfo {
+      display: none !important;
+    }
+
+    .preview-section.is-collapsed .preview-header {
+      margin-bottom: 0 !important;
+    }
+
+    .preview-collapsed-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .preview-section.is-collapsed .preview-collapsed-bar {
+      display: flex;
+    }
+
+    .collapsed-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(2, 132, 199, 0.12);
+      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 16px;
+      font-size: 0.78rem;
+    }
+
+    .update-badge {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-right: 2px;
     }
 
     .preview-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-size: 0.84rem;
       color: var(--muted);
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     .legend-pills {
@@ -296,13 +408,34 @@
     .preview-right-controls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .preview-control-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .control-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 4px;
+      user-select: none;
     }
 
     .canvas-wrapper {
       width: 100%;
-      overflow-x: auto;
+      height: var(--preview-height, 320px);
+      max-height: 75vh;
+      min-height: 120px;
+      overflow: auto;
       background-image:
         linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
         linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
@@ -313,17 +446,119 @@
       background-color: var(--checker-bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 16px;
+      padding: 12px;
       display: flex;
       justify-content: center;
       align-items: center;
+      box-sizing: border-box;
+      transition: height 0.15s ease;
+    }
+
+    .preview-section.height-full .canvas-wrapper {
+      height: auto !important;
+      max-height: none !important;
     }
 
     canvas {
       max-width: 100%;
+      max-height: 100%;
       height: auto;
+      object-fit: contain;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
       border-radius: 4px;
+      transition: width 0.12s ease, height 0.12s ease;
+    }
+
+    /* Draggable preview resizer handle */
+    .preview-resizer {
+      height: 12px;
+      margin: 6px -24px -6px -24px;
+      cursor: row-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      position: relative;
+      z-index: 21;
+      transition: background 0.15s ease;
+    }
+    .preview-resizer:hover, .preview-resizer.is-dragging {
+      background: rgba(2, 132, 199, 0.18);
+    }
+    .preview-resizer-line {
+      width: 52px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      pointer-events: none;
+      transition: all 0.15s ease;
+    }
+    .preview-resizer:hover .preview-resizer-line, .preview-resizer.is-dragging .preview-resizer-line {
+      background: var(--accent);
+      width: 80px;
+      box-shadow: 0 0 6px rgba(2, 132, 199, 0.4);
+    }
+    .preview-resizer-tooltip {
+      position: absolute;
+      top: -24px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .preview-resizer.is-dragging .preview-resizer-tooltip {
+      opacity: 1;
+    }
+
+    /* Split Screen Layout (Side-by-Side: Editor Left, Live Preview Right) */
+    @media (min-width: 1100px) {
+      .app-main-layout.layout-split {
+        display: grid;
+        grid-template-columns: minmax(520px, 1.15fr) minmax(460px, 0.85fr);
+        gap: 20px;
+        padding: 16px 24px;
+        max-width: 1880px;
+        margin: 0 auto;
+        align-items: start;
+        box-sizing: border-box;
+      }
+
+      .app-main-layout.layout-split .preview-section {
+        order: 2;
+        position: sticky;
+        top: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+        padding: 14px 18px 8px 18px;
+      }
+
+      .app-main-layout.layout-split .preview-section .canvas-wrapper {
+        height: auto;
+        max-height: calc(100vh - 200px);
+      }
+
+      .app-main-layout.layout-split .preview-resizer {
+        display: none !important;
+      }
+
+      .app-main-layout.layout-split .workspace {
+        order: 1;
+        padding: 0;
+        max-width: none;
+        margin: 0;
+        grid-template-columns: 1fr;
+      }
+
+      .app-main-layout.layout-split .workspace .panel:nth-child(2) {
+        margin-top: 20px;
+      }
     }
 
     /* Main Workspace */
@@ -497,6 +732,90 @@
       cursor: pointer;
     }
 
+    /* Event Image Dropzone & Preview */
+    .image-dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .image-dropzone:hover {
+      border-color: var(--accent);
+      background: var(--storage-bg);
+    }
+    .image-dropzone.drag-over {
+      border-color: var(--accent);
+      background: rgba(2, 132, 199, 0.12);
+      transform: scale(1.01);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+    }
+    .image-drop-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      padding: 6px 4px;
+      pointer-events: none;
+    }
+    .image-drop-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    .image-drop-text {
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .drop-browse-link {
+      color: var(--accent);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .image-drop-subtext {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .image-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .image-preview-thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+    .image-preview-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .image-preview-status {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .image-preview-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     /* Settings Sidebar */
     .settings-group {
       display: flex;
@@ -615,6 +934,10 @@
           <span class="zh">🧬 核心信條圖 (MASATU Creed)</span>
           <span class="en">🧬 MASATU Creed</span>
         </button>
+        <button class="mode-tab-btn" id="tabBtnNet" data-tab="net" type="button">
+          <span class="zh">🕸️ 協作網絡圖 (Network)</span>
+          <span class="en">🕸️ Collab Network</span>
+        </button>
       </div>
       <span class="storage-badge" id="storageStatusBadge">
         <span class="zh">💾 LocalStorage 自動儲存中</span>
@@ -645,46 +968,131 @@
     </div>
   </header>
 
-  <section class="preview-section">
-    <div class="preview-header">
-      <div class="legend-pills" id="legendTimeline">
-        <span><span class="zh">即時預覽（3x 高解析度輸出）：</span><span class="en">Live Preview (3x Retina HD):</span></span>
-        <span class="legend-item">⬛ <strong><span class="zh">實線框</span><span class="en">Solid</span></strong>：<span class="zh">已完成 / 經歷</span><span class="en">Completed</span></span>
-        <span class="legend-item">⬜ <strong><span class="zh">虛線框 + 雙圈點</span><span class="en">Dashed + Bullseye</span></strong>：<span class="zh">進行式</span><span class="en">Ongoing</span></span>
-        <span class="legend-item">▫️ <strong><span class="zh">點虛線框 + 空心點</span><span class="en">Dotted + Hollow</span></strong>：<span class="zh">未來計畫</span><span class="en">Future</span></span>
-        <span class="legend-item">🟦 <strong><span class="zh">反白</span><span class="en">Inverted</span></strong>：<span class="zh">重點強調</span><span class="en">Highlight</span></span>
-      </div>
-      <div class="legend-pills" id="legendStats" style="display: none;">
-        <span><span class="zh">即時預覽（3x 高解析度輸出 — 關鍵數據 / 成就指標欄）：</span><span class="en">Live Preview (3x Retina HD — Key Metrics Banner):</span></span>
-        <span class="legend-item">➕ <span class="zh">可自由<strong>新增 / 刪除 / 排序</strong>指標項目</span><span class="en">Freely <strong>Add / Delete / Reorder</strong> metrics</span></span>
-        <span class="legend-item">🟦 <span class="zh">支援單項<strong>反白強調</strong>與<strong>實線 / 虛線框</strong>切換</span><span class="en">Per-item <strong>Highlight</strong> &amp; <strong>Border Style</strong></span></span>
-      </div>
-      <div class="legend-pills" id="legendCreed" style="display: none;">
-        <span><span class="zh">即時預覽（3x 高解析度輸出 — MASATU 核心信條科技圖）：</span><span class="en">Live Preview (3x Retina HD — MASATU Creed Diagram):</span></span>
-        <span class="legend-item">✏️ <span class="zh">可自由修改<strong>主副標題、左側字母、粗體關鍵字與內文</strong></span><span class="en">Edit <strong>Titles, Spine Letters, Bold Lead &amp; Text</strong></span></span>
-        <span class="legend-item">➕ <span class="zh">支援<strong>新增 / 刪除 / 上下移動</strong>項目列與單列<strong>反白強調</strong></span><span class="en"><strong>Add / Delete / Move</strong> rows &amp; <strong>Highlight</strong></span></span>
-      </div>
-
-      <div class="preview-right-controls">
-        <div class="canvas-theme-switch" role="group">
-          <button type="button" class="canvas-theme-btn active" id="canvasLightBtn">
-            <span class="zh">☀️ 淺色圖表 (Light PPT)</span>
-            <span class="en">☀️ Light PPT Slide</span>
-          </button>
-          <button type="button" class="canvas-theme-btn" id="canvasDarkBtn">
-            <span class="zh">🌙 深色圖表 (Dark PPT)</span>
-            <span class="en">🌙 Dark PPT Slide</span>
-          </button>
+  <div class="app-main-layout" id="appMainLayout">
+    <section class="preview-section" id="previewSection">
+      <div class="preview-header">
+        <div class="legend-pills" id="legendTimeline">
+          <span><span class="zh">即時預覽（3x 高解析度輸出）：</span><span class="en">Live Preview (3x Retina HD):</span></span>
+          <span class="legend-item">⬛ <strong><span class="zh">實線框</span><span class="en">Solid</span></strong>：<span class="zh">已完成 / 經歷</span><span class="en">Completed</span></span>
+          <span class="legend-item">⬜ <strong><span class="zh">虛線框 + 雙圈點</span><span class="en">Dashed + Bullseye</span></strong>：<span class="zh">進行式</span><span class="en">Ongoing</span></span>
+          <span class="legend-item">▫️ <strong><span class="zh">點虛線框 + 空心點</span><span class="en">Dotted + Hollow</span></strong>：<span class="zh">未來計畫</span><span class="en">Future</span></span>
+          <span class="legend-item">🟦 <strong><span class="zh">反白</span><span class="en">Inverted</span></strong>：<span class="zh">重點強調</span><span class="en">Highlight</span></span>
+          <span class="legend-item">🖼️ <strong><span class="zh">圖片支援</span><span class="en">Pictures</span></strong>：<span class="zh">拖曳/選取圖片 (尺寸自動統一)</span><span class="en">Drag &amp; drop / Browse (Uniform Size)</span></span>
         </div>
-        <span id="canvasDimensionInfo">3x HD</span>
+        <div class="legend-pills" id="legendStats" style="display: none;">
+          <span><span class="zh">即時預覽（3x 高解析度輸出 — 關鍵數據 / 成就指標欄）：</span><span class="en">Live Preview (3x Retina HD — Key Metrics Banner):</span></span>
+          <span class="legend-item">➕ <span class="zh">可自由<strong>新增 / 刪除 / 排序</strong>指標項目</span><span class="en">Freely <strong>Add / Delete / Reorder</strong> metrics</span></span>
+          <span class="legend-item">🟦 <span class="zh">支援單項<strong>反白強調</strong>與<strong>實線 / 虛線框</strong>切換</span><span class="en">Per-item <strong>Highlight</strong> &amp; <strong>Border Style</strong></span></span>
+        </div>
+        <div class="legend-pills" id="legendCreed" style="display: none;">
+          <span><span class="zh">即時預覽（3x 高解析度輸出 — MASATU 核心信條科技圖）：</span><span class="en">Live Preview (3x Retina HD — MASATU Creed Diagram):</span></span>
+          <span class="legend-item">✏️ <span class="zh">可自由修改<strong>主副標題、左側字母、粗體關鍵字與內文</strong></span><span class="en">Edit <strong>Titles, Spine Letters, Bold Lead &amp; Text</strong></span></span>
+          <span class="legend-item">➕ <span class="zh">支援<strong>新增 / 刪除 / 上下移動</strong>項目列與單列<strong>反白強調</strong></span><span class="en"><strong>Add / Delete / Move</strong> rows &amp; <strong>Highlight</strong></span></span>
+        </div>
+
+        <div class="legend-pills" id="legendNet" style="display: none;">
+          <span><span class="zh">即時預覽（3x 高解析度輸出 — 協作網絡圖）：</span><span class="en">Live Preview (3x Retina HD — Collaboration Network):</span></span>
+          <span class="legend-item">🔗 <span class="zh">可自由<strong>新增 / 刪除節點</strong>、選擇<strong>連接方位</strong>（上 / 下 / 左 / 右）</span><span class="en">Add / delete nodes, choose <strong>connection side</strong> (top / bottom / left / right)</span></span>
+          <span class="legend-item">↔️ <span class="zh">節點之間可加<strong>額外虛線連線</strong></span><span class="en">Extra <strong>node-to-node</strong> dashed links</span></span>
+        </div>
+
+        <div class="preview-collapsed-bar" id="previewCollapsedBar">
+          <span class="collapsed-indicator">
+            <span class="update-badge"></span>
+            <span class="zh">👁️ 預覽畫布已收合，編輯區已完全展開</span>
+            <span class="en">👁️ Preview Collapsed (Full Editing Space)</span>
+          </span>
+          <span class="zh" style="font-size:0.78rem;">點擊右側「展開預覽」或按快捷鍵 P 即可隨時展開</span>
+          <span class="en" style="font-size:0.78rem;">Click Expand or press P anytime</span>
+        </div>
+
+        <div class="preview-right-controls">
+          <!-- Layout & Workflow Actions -->
+          <div class="preview-control-group" role="group">
+            <button type="button" class="zoom-btn" id="togglePreviewCollapseBtn" title="收合預覽 (快速鍵 P) — 讓編輯區占滿全螢幕">
+              <span class="zh">🔽 收合預覽</span>
+              <span class="en">🔽 Collapse</span>
+            </button>
+            <button type="button" class="zoom-btn active" id="togglePreviewPinBtn" title="切換置頂固定 / 隨頁面滾動">
+              <span class="zh">📌 固定置頂</span>
+              <span class="en">📌 Sticky</span>
+            </button>
+            <button type="button" class="zoom-btn" id="toggleLayoutSplitBtn" title="切換左右並排編輯模式 (左邊編輯、右邊預覽)">
+              <span class="zh">📑 左右並排</span>
+              <span class="en">📑 Split View</span>
+            </button>
+            <button type="button" class="zoom-btn" id="jumpToEditorBtn" title="平滑滾動至下方編輯卡片">
+              <span class="zh">⬇️ 往編輯區</span>
+              <span class="en">⬇️ Edit Area</span>
+            </button>
+          </div>
+
+          <!-- Height Presets -->
+          <div class="preview-control-group preview-height-controls" role="group">
+            <span class="control-label"><span class="zh">預覽高度</span><span class="en">Height</span></span>
+            <button type="button" class="zoom-btn" id="prevHeightCompactBtn" title="緊湊高度 (200px) — 釋放最大編輯空間">
+              <span class="zh">200px 緊湊</span>
+              <span class="en">200px</span>
+            </button>
+            <button type="button" class="zoom-btn active" id="prevHeightStdBtn" title="標準高度 (320px) — 兼顧圖表與編輯">
+              <span class="zh">320px 標準</span>
+              <span class="en">320px</span>
+            </button>
+            <button type="button" class="zoom-btn" id="prevHeightLargeBtn" title="較大高度 (450px)">
+              <span class="zh">450px 大</span>
+              <span class="en">450px</span>
+            </button>
+            <button type="button" class="zoom-btn" id="prevHeightFullBtn" title="完整高度 (隨畫布自適應)">
+              <span class="zh">完整</span>
+              <span class="en">Full</span>
+            </button>
+          </div>
+
+          <!-- Canvas Zoom -->
+          <div class="zoom-controls" role="group">
+            <button type="button" class="zoom-btn active" id="zoomFitBtn" title="全景適應視窗寬高 (Fit Window)">
+              <span class="zh">全景適應</span>
+              <span class="en">Fit</span>
+            </button>
+            <button type="button" class="zoom-btn" id="zoom100Btn" title="100% 原始尺寸 (可橫向捲動)">
+              <span class="zh">100% 原尺寸</span>
+              <span class="en">100% Actual</span>
+            </button>
+            <button type="button" class="zoom-btn" id="zoom125Btn" title="放大 125%">
+              <span class="zh">125%</span>
+              <span class="en">125%</span>
+            </button>
+            <button type="button" class="zoom-btn" id="zoom150Btn" title="放大 150%">
+              <span class="zh">150%</span>
+              <span class="en">150%</span>
+            </button>
+          </div>
+
+          <!-- Theme -->
+          <div class="canvas-theme-switch" role="group">
+            <button type="button" class="canvas-theme-btn active" id="canvasLightBtn">
+              <span class="zh">☀️ 淺色圖表</span>
+              <span class="en">☀️ Light PPT</span>
+            </button>
+            <button type="button" class="canvas-theme-btn" id="canvasDarkBtn">
+              <span class="zh">🌙 深色圖表</span>
+              <span class="en">🌙 Dark PPT</span>
+            </button>
+          </div>
+          <span id="canvasDimensionInfo">3x HD</span>
+        </div>
       </div>
-    </div>
-    <div class="canvas-wrapper">
-      <canvas id="timelineCanvas"></canvas>
-      <canvas id="statsCanvas" style="display: none;"></canvas>
-      <canvas id="creedCanvas" style="display: none;"></canvas>
-    </div>
-  </section>
+      <div class="canvas-wrapper">
+        <canvas id="timelineCanvas"></canvas>
+        <canvas id="statsCanvas" style="display: none;"></canvas>
+        <canvas id="creedCanvas" style="display: none;"></canvas>
+        <canvas id="netCanvas" style="display: none;"></canvas>
+      </div>
+      <div class="preview-resizer" id="previewResizer" title="上下拖曳自訂預覽高度 (雙擊還原標準高度 320px)">
+        <div class="preview-resizer-line"></div>
+        <div class="preview-resizer-tooltip" id="previewResizerTooltip">320px</div>
+      </div>
+    </section>
 
   <!-- TAB 1: Trend Line / Timeline -->
   <main class="workspace tab-pane active" id="paneTimeline">
@@ -869,6 +1277,52 @@
           <label for="boxRadius"><span class="zh">方框圓角</span><span class="en">Box Corner Radius</span></label>
           <input type="range" id="boxRadius" min="0" max="20" value="0" />
           <span class="setting-val" id="boxRadiusVal">0px</span>
+        </div>
+
+        <div class="quick-size-bar">
+          <span style="font-size: 0.74rem; color: var(--muted);"><span class="zh">整體圖表縮放：</span><span class="en">Diagram Scale:</span></span>
+          <button type="button" class="btn btn-light btn-xs" id="scaleDownAllBtn" title="整體縮小 15%"><span class="zh">整體縮小 -15%</span><span class="en">Scale -15%</span></button>
+          <button type="button" class="btn btn-light btn-xs" id="scaleUpAllBtn" title="整體放大 20%"><span class="zh">整體放大 +20%</span><span class="en">Scale +20%</span></button>
+        </div>
+      </div>
+
+      <div class="panel-title" style="margin-top: 8px;">
+        <span><span class="zh">🖼️ 節點圖片 / Logo 樣式 (Milestone Images)</span><span class="en">🖼️ Milestone Images &amp; Logos</span></span>
+      </div>
+
+      <div class="settings-group">
+        <div class="setting-row">
+          <label for="imageSize"><span class="zh">圖片統一尺寸 (寬/高)</span><span class="en">Uniform Image Size</span></label>
+          <input type="range" id="imageSize" min="24" max="240" step="2" value="80" />
+          <span class="setting-val" id="imageSizeVal">80px</span>
+        </div>
+
+        <div class="quick-size-bar">
+          <span style="font-size: 0.74rem; color: var(--muted);"><span class="zh">快捷尺寸：</span><span class="en">Quick Size:</span></span>
+          <button type="button" class="btn btn-light btn-xs" data-set-imgsize="52">52px</button>
+          <button type="button" class="btn btn-light btn-xs" data-set-imgsize="80">80px (標準)</button>
+          <button type="button" class="btn btn-light btn-xs" data-set-imgsize="110">110px (大)</button>
+          <button type="button" class="btn btn-light btn-xs" data-set-imgsize="150">150px (特大)</button>
+          <button type="button" class="btn btn-light btn-xs" data-set-imgsize="200">200px (超大)</button>
+        </div>
+
+        <div class="field-group">
+          <label for="imagePosition"><span class="zh">圖片在軸線上的位置</span><span class="en">Image Position</span></label>
+          <select id="imagePosition">
+            <option value="below_time" data-zh="時間下方 (預設推薦，大氣清楚)" data-en="Below Time Label (Recommended)">時間下方 (預設推薦，大氣清楚)</option>
+            <option value="above_time" data-zh="軸線下方、時間上方" data-en="Below Trendline, Above Time">軸線下方、時間上方</option>
+            <option value="beside_time" data-zh="與時間並排 (左圖右字)" data-en="Beside Time Label (Left of Time)">與時間並排 (左圖右字)</option>
+            <option value="inside_box" data-zh="卡片內部上方 (Logo 徽章)" data-en="Inside Card Top (Logo Badge)">卡片內部上方 (Logo 徽章)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="imageShape"><span class="zh">圖片外框造型</span><span class="en">Image Badge Shape</span></label>
+          <select id="imageShape">
+            <option value="contain" data-zh="透明背景等比適配 (適合去背 Logo)" data-en="Transparent Fit (Clean Logos)">透明背景等比適配 (適合去背 Logo)</option>
+            <option value="rounded" data-zh="圓角小卡 (白底微陰影邊框)" data-en="Rounded Card Badge (White/Dark border)">圓角小卡 (白底微陰影邊框)</option>
+            <option value="circle" data-zh="圓形徽章 (圓形裁切與邊框)" data-en="Circular Badge (Clipped Circle)">圓形徽章 (圓形裁切與邊框)</option>
+          </select>
         </div>
       </div>
 
@@ -1315,6 +1769,108 @@
       </div>
     </div>
   </main>
+  <!-- TAB 4: Global Collaboration Network (hub-and-spoke, editable connections) -->
+  <main class="workspace tab-pane" id="paneNet">
+    <div class="panel">
+      <div class="panel-title">
+        <span><span class="zh">📌 標題與中心樞紐 (Title &amp; Central Hub)</span><span class="en">📌 Title &amp; Central Hub</span></span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
+        <div class="field-group">
+          <label for="n_mainTitle"><span class="zh">頂部主標題 (留空則不顯示)</span><span class="en">Main Title (blank to hide)</span></label>
+          <input type="text" id="n_mainTitle" />
+        </div>
+        <div class="field-group">
+          <label for="n_hubTitle"><span class="zh">中心圓標題</span><span class="en">Hub Title</span></label>
+          <input type="text" id="n_hubTitle" />
+        </div>
+        <div class="field-group" style="grid-column: 1 / -1;">
+          <label for="n_hubBody"><span class="zh">中心圓內文 (每行一段)</span><span class="en">Hub Body (one paragraph per line)</span></label>
+          <textarea id="n_hubBody"></textarea>
+        </div>
+      </div>
+
+      <div class="panel-title">
+        <span><span class="zh">🔗 連接節點 (Nodes) — 新增、刪除、選擇連接方位；內文以「Function: …」開頭會自動粗體</span><span class="en">🔗 Connected Nodes — add, delete, pick connection side; a "Function: …" prefix is auto-bolded</span></span>
+        <button class="btn btn-primary btn-sm" id="addNetNodeBtn" type="button">
+          <span class="zh">＋ 新增節點 (Add Node)</span>
+          <span class="en">＋ Add Node</span>
+        </button>
+      </div>
+      <div class="events-grid" id="netNodesContainer" style="grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span><span class="zh">💾 協作網絡圖獨立存檔管理 &amp; 備份</span><span class="en">💾 Network Presets &amp; Backup</span></span>
+      </div>
+      <div class="storage-box">
+        <div style="font-size: 0.78rem; color: var(--muted);">
+          <span class="zh">此分頁擁有<strong>完全獨立</strong>的 <code>localStorage</code> 自動儲存與版本管理：</span>
+          <span class="en">This tab uses an <strong>independent</strong> <code>localStorage</code> store and preset list:</span>
+        </div>
+        <div class="storage-row">
+          <input type="text" id="netPresetNameInput" placeholder="輸入存檔名稱" data-ph-zh="輸入存檔名稱" data-ph-en="Preset name" />
+          <button class="btn btn-primary btn-sm" id="saveNetPresetBtn" type="button"><span class="zh">儲存版本</span><span class="en">Save</span></button>
+        </div>
+        <div class="storage-row">
+          <select id="netPresetSelect"><option value="">--</option></select>
+          <button class="btn btn-light btn-sm" id="loadNetPresetBtn" type="button"><span class="zh">載入</span><span class="en">Load</span></button>
+          <button class="btn btn-danger btn-sm" id="deleteNetPresetBtn" type="button">✕</button>
+        </div>
+        <div class="storage-row" style="margin-top: 4px;">
+          <button class="btn btn-light btn-sm" id="exportNetJsonBtn" style="flex:1;" type="button"><span class="zh">📤 匯出 JSON 檔案</span><span class="en">📤 Export JSON</span></button>
+          <button class="btn btn-light btn-sm" id="importNetJsonBtn" style="flex:1;" type="button"><span class="zh">📥 匯入 JSON 檔案</span><span class="en">📥 Import JSON</span></button>
+          <input type="file" id="importNetJsonInput" accept=".json" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="panel-title"><span><span class="zh">🔤 字體與顏色樣式</span><span class="en">🔤 Font &amp; Colors</span></span></div>
+      <div class="settings-group">
+        <div class="field-group">
+          <label for="n_fontFamily"><span class="zh">字體選擇</span><span class="en">Font Family</span></label>
+          <select id="n_fontFamily">
+            <option value='"Segoe UI", Roboto, "Microsoft JhengHei", sans-serif'>Segoe UI / Roboto / 微軟正黑體</option>
+            <option value='Arial, "Helvetica Neue", Helvetica, "Microsoft JhengHei", sans-serif'>Arial / Helvetica</option>
+            <option value='Calibri, "Carlito", "Microsoft JhengHei", sans-serif'>Calibri</option>
+            <option value='Aptos, "Segoe UI", "Microsoft JhengHei", sans-serif'>Aptos</option>
+            <option value='Georgia, "Times New Roman", "PMingLiU", serif'>Georgia / Times New Roman</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="n_bgMode"><span class="zh">畫布背景樣式</span><span class="en">Canvas Background Mode</span></label>
+          <select id="n_bgMode">
+            <option value="tech" data-zh="科技淺灰白底 + 雙環浮水印" data-en="Light Tech Gray + Dual-Ring Watermark">科技淺灰白底 + 雙環浮水印</option>
+            <option value="dark_tech" data-zh="科技深藍黑底 + 雙環發光浮水印" data-en="Dark Tech Navy + Glowing Rings">科技深藍黑底 + 雙環發光浮水印</option>
+            <option value="circuit" data-zh="白底 + 淡科技電路紋" data-en="White + Subtle Circuit Traces">白底 + 淡科技電路紋</option>
+            <option value="dark_circuit" data-zh="深藍黑底 + 科技電路紋" data-en="Dark Navy + Circuit Traces">深藍黑底 + 科技電路紋</option>
+            <option value="transparent" data-zh="完全透明背景 (適合直接貼上 PPT)" data-en="Transparent Background">完全透明背景 (適合直接貼上 PPT)</option>
+            <option value="white" data-zh="純白背景" data-en="Solid White Background">純白背景</option>
+          </select>
+        </div>
+        <div class="setting-row"><label for="n_primaryColor"><span class="zh">主色調 (標題 / 框線 / 連接線外層)</span><span class="en">Primary (Title / Frame / Trace Outer)</span></label><input type="color" id="n_primaryColor" value="#0c1e3e" /></div>
+        <div class="setting-row"><label for="n_accentColor"><span class="zh">科技青藍色 (中心圓 / 連接線內芯)</span><span class="en">Tech Cyan (Hub / Trace Core)</span></label><input type="color" id="n_accentColor" value="#3bb8d8" /></div>
+        <div class="setting-row"><label for="n_textColor"><span class="zh">框內文字顏色</span><span class="en">Box Text Color</span></label><input type="color" id="n_textColor" value="#111827" /></div>
+        <div class="setting-row"><label for="n_boxBgColor"><span class="zh">節點框底色</span><span class="en">Node Box Fill</span></label><input type="color" id="n_boxBgColor" value="#ffffff" /></div>
+        <div class="setting-row"><label for="n_invertTextColor"><span class="zh">反白節點文字顏色</span><span class="en">Inverted Node Text</span></label><input type="color" id="n_invertTextColor" value="#ffffff" /></div>
+        <div class="setting-row"><label for="n_hubTextColor"><span class="zh">中心圓文字顏色</span><span class="en">Hub Text Color</span></label><input type="color" id="n_hubTextColor" value="#0c1e3e" /></div>
+      </div>
+
+      <div class="panel-title" style="margin-top: 8px;"><span><span class="zh">📐 尺寸與間距</span><span class="en">📐 Dimensions</span></span></div>
+      <div class="settings-group">
+        <div class="setting-row"><label for="n_boxWidth"><span class="zh">節點框寬度</span><span class="en">Node Box Width</span></label><input type="range" id="n_boxWidth" min="240" max="560" value="380" /><span class="setting-val" id="n_boxWidthVal">380px</span></div>
+        <div class="setting-row"><label for="n_hubRadius"><span class="zh">中心圓半徑 (文字過多會自動放大)</span><span class="en">Hub Radius (auto-grows to fit text)</span></label><input type="range" id="n_hubRadius" min="90" max="260" value="150" /><span class="setting-val" id="n_hubRadiusVal">150px</span></div>
+        <div class="setting-row"><label for="n_gap"><span class="zh">節點與中心的距離 (連線長度)</span><span class="en">Node ↔ Hub Distance</span></label><input type="range" id="n_gap" min="50" max="200" value="90" /><span class="setting-val" id="n_gapVal">90px</span></div>
+        <div class="setting-row"><label for="n_lineWidth"><span class="zh">連接線粗細</span><span class="en">Connector Thickness</span></label><input type="range" id="n_lineWidth" min="3" max="16" value="8" /><span class="setting-val" id="n_lineWidthVal">8px</span></div>
+        <div class="setting-row"><label for="n_bodySize"><span class="zh">節點內文字級</span><span class="en">Body Font Size</span></label><input type="range" id="n_bodySize" min="11" max="24" value="15" /><span class="setting-val" id="n_bodySizeVal">15px</span></div>
+        <div class="setting-row"><label for="n_titleSize"><span class="zh">節點標題字級</span><span class="en">Node Title Size</span></label><input type="range" id="n_titleSize" min="13" max="30" value="19" /><span class="setting-val" id="n_titleSizeVal">19px</span></div>
+        <div class="setting-row"><label for="n_hubTitleSize"><span class="zh">中心圓標題字級</span><span class="en">Hub Title Size</span></label><input type="range" id="n_hubTitleSize" min="14" max="34" value="22" /><span class="setting-val" id="n_hubTitleSizeVal">22px</span></div>
+        <div class="setting-row"><label for="n_mainTitleSize"><span class="zh">頂部主標題字級</span><span class="en">Main Title Size</span></label><input type="range" id="n_mainTitleSize" min="20" max="48" value="34" /><span class="setting-val" id="n_mainTitleSizeVal">34px</span></div>
+        <div class="setting-row"><label for="n_showHudDecor"><span class="zh">顯示框角 HUD 裝飾與中心圓光環</span><span class="en">Show HUD Corners &amp; Hub Rings</span></label><input type="checkbox" id="n_showHudDecor" checked /></div>
+      </div>
+    </div>
+  </main>
+  </div><!-- End app-main-layout -->
 
   <div class="toast" id="toast">OK</div>
 
@@ -1405,7 +1961,10 @@
       descSize: 16,
       timeSize: 16,
       futureMainLineDashed: true,
-      showRightArrow: false
+      showRightArrow: false,
+      imageSize: 80,
+      imagePosition: "below_time",
+      imageShape: "contain"
     };
 
     const DARK_TIMELINE_COLORS = {
@@ -1436,8 +1995,121 @@
         desc: ev.desc ?? "",
         time: ev.time ?? "",
         borderStyle: ev.borderStyle || "solid",
-        inverted: !!ev.inverted
+        inverted: !!ev.inverted,
+        image: ev.image || null
       };
+    }
+
+    // Image Cache & Helpers for Canvas
+    const imageCache = new Map();
+    function getOrLoadImage(src) {
+      if (!src) return null;
+      if (imageCache.has(src)) {
+        const img = imageCache.get(src);
+        return img.complete && img.naturalWidth > 0 ? img : null;
+      }
+      const img = new Image();
+      img.onload = () => {
+        renderCanvas();
+      };
+      img.src = src;
+      imageCache.set(src, img);
+      return null;
+    }
+
+    // Supports ANY image format (PNG, JPG, SVG, WebP, GIF, etc.)
+    // For raster images, resizes to max 380x380 to keep LocalStorage lightweight & instant
+    // For SVGs, preserves raw SVG vector data URL for infinite sharpness
+    function processUploadedFile(file, callback) {
+      if (!file) return;
+      if (!file.type.startsWith("image/") && !file.name.match(/\.(png|jpe?g|svg|webp|gif|bmp|ico|avif)$/i)) {
+        showToast("請選擇圖片檔案 (PNG, JPG, SVG 等)！", "Please select an image file (PNG, JPG, SVG, etc.)!");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawData = e.target.result;
+        if (file.type === "image/svg+xml" || rawData.startsWith("data:image/svg+xml")) {
+          callback(rawData);
+          return;
+        }
+        const tempImg = new Image();
+        tempImg.onload = () => {
+          const maxDim = 640;
+          let w = tempImg.naturalWidth;
+          let h = tempImg.naturalHeight;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const offCanvas = document.createElement("canvas");
+          offCanvas.width = w;
+          offCanvas.height = h;
+          const offCtx = offCanvas.getContext("2d");
+          offCtx.imageSmoothingEnabled = true;
+          offCtx.imageSmoothingQuality = "high";
+          offCtx.drawImage(tempImg, 0, 0, w, h);
+          const isPng = file.type === "image/png" || rawData.startsWith("data:image/png");
+          const optimizedData = offCanvas.toDataURL(isPng ? "image/png" : "image/jpeg", 0.92);
+          callback(optimizedData);
+        };
+        tempImg.onerror = () => {
+          callback(rawData);
+        };
+        tempImg.src = rawData;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Uniform Image Drawing with Aspect-Ratio Preserved Contain & Shape Badges
+    function drawUniformImage(ctx, img, cx, cy, size, shape, isDarkBg, borderColor) {
+      if (!img) return;
+      const half = size / 2;
+      const x = cx - half;
+      const y = cy - half;
+
+      ctx.save();
+
+      if (shape === "circle") {
+        ctx.beginPath();
+        ctx.arc(cx, cy, half, 0, Math.PI * 2);
+        ctx.fillStyle = isDarkBg ? "#111827" : "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isDarkBg ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.12)";
+        ctx.stroke();
+        ctx.clip();
+      } else if (shape === "rounded") {
+        const rad = Math.min(10, size * 0.18);
+        drawRoundedRect(ctx, x, y, size, size, rad);
+        ctx.fillStyle = isDarkBg ? "#111827" : "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isDarkBg ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.12)";
+        ctx.stroke();
+        ctx.clip();
+      }
+
+      const nw = img.naturalWidth || img.width || size;
+      const nh = img.naturalHeight || img.height || size;
+      const pad = (shape === "circle" || shape === "rounded") ? 4 : 0;
+      const avail = Math.max(10, size - pad * 2);
+      const scale = Math.min(avail / nw, avail / nh);
+      const drawW = nw * scale;
+      const drawH = nh * scale;
+      const drawX = cx - drawW / 2;
+      const drawY = cy - drawH / 2;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+      ctx.restore();
     }
 
     function loadState() {
@@ -1471,11 +2143,90 @@
       }
     }
 
+    const SAMPLE_LOGOS = {
+      icDesign: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="12" width="40" height="40" rx="8" fill="%230284c7"/><rect x="20" y="20" width="24" height="24" rx="4" fill="%23ffffff"/><path d="M26 32h12M32 26v12" stroke="%230284c7" stroke-width="3" stroke-linecap="round"/><path d="M18 12V6M28 12V6M36 12V6M46 12V6M18 58v-6M28 58v-6M36 58v-6M46 58v-6M12 18H6M12 28H6M12 36H6M12 46H6M58 18h-6M58 28h-6M58 36h-6M58 46h-6" stroke="%230284c7" stroke-width="2.5" stroke-linecap="round"/></svg>',
+      foxconn: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="10" fill="%23003399"/><text x="32" y="38" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="%23ffffff" text-anchor="middle" letter-spacing="0.5">FOXCONN</text></svg>',
+      mediatek: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="10" fill="%23f58220"/><text x="32" y="38" font-family="Arial,sans-serif" font-weight="900" font-size="10" fill="%23ffffff" text-anchor="middle" letter-spacing="0.5">MEDIATEK</text></svg>',
+      nxp: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="10" fill="%23ffffff" stroke="%23cbd5e1" stroke-width="2"/><text x="32" y="39" font-family="Arial,sans-serif" font-weight="900" font-size="18" fill="%23f39200" text-anchor="middle" letter-spacing="1">NXP</text></svg>',
+      mit: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="10" fill="%23a31f34"/><text x="32" y="40" font-family="Arial,sans-serif" font-weight="900" font-size="19" fill="%23ffffff" text-anchor="middle" letter-spacing="1.5">MIT</text></svg>'
+    };
+
     // Presets in LocalStorage
     function getPresets() {
       try {
         const raw = localStorage.getItem(PRESETS_KEY);
-        return raw ? JSON.parse(raw) : {};
+        const presets = raw ? JSON.parse(raw) : {};
+        if (!presets["Career Roadmap (7 Milestones)"]) {
+          presets["Career Roadmap (7 Milestones)"] = {
+            events: [
+              {
+                title: "M.S. in IC Design",
+                desc: "Deep RF foundations and\nfront-end design",
+                time: "2003–2005",
+                borderStyle: "solid",
+                inverted: false,
+                image: SAMPLE_LOGOS.icDesign
+              },
+              {
+                title: "Foxconn (Taipei)",
+                desc: "RF consumer Cell-phone,\nLTE, WiMAX",
+                time: "2006.1–2011.10",
+                borderStyle: "solid",
+                inverted: false,
+                image: SAMPLE_LOGOS.foxconn
+              },
+              {
+                title: "MStar / MediaTek\n(Hsinchu)",
+                desc: "Bluetooth & MCU\nsystem test verification",
+                time: "2011–2012",
+                borderStyle: "solid",
+                inverted: false,
+                image: SAMPLE_LOGOS.mediatek
+              },
+              {
+                title: "NXP Semiconductors",
+                desc: "Global Yield, 77GHz NPI,\nProcess Automation",
+                time: "2018 – Present",
+                borderStyle: "solid",
+                inverted: false,
+                image: SAMPLE_LOGOS.nxp
+              },
+              {
+                title: "MIT",
+                desc: "No-Code AI/ML\nCertification, 2026",
+                time: "2026",
+                borderStyle: "solid",
+                inverted: false,
+                image: SAMPLE_LOGOS.mit
+              },
+              {
+                title: "Future Milestone -\nBlack belt\nre-certification",
+                desc: "Next phase /\nRe-qualification",
+                time: "2027+",
+                borderStyle: "dashed",
+                inverted: true,
+                image: null
+              },
+              {
+                title: "anthropic\narchitecture\ncertification",
+                desc: "Next phase / better\nintegration and automation",
+                time: "2027.5+",
+                borderStyle: "dotted",
+                inverted: true,
+                image: null
+              }
+            ],
+            settings: {
+              ...DEFAULT_SETTINGS,
+              showRightArrow: true,
+              futureMainLineDashed: true,
+              imageSize: 52,
+              imagePosition: "below_time",
+              imageShape: "contain"
+            }
+          };
+        }
+        return presets;
       } catch (e) {
         return {};
       }
@@ -1583,6 +2334,33 @@
             <label><span class="zh">下方時間 (Time / Date，可留空)</span><span class="en">Time / Date (optional)</span></label>
             <input type="text" data-field="time" data-idx="${idx}" value="${escapeHtml(ev.time || "")}" placeholder="${en ? "e.g. 2018 – Present or 2026" : "例如：2018 – Present 或 2026"}" />
           </div>
+          <div class="field-group">
+            <label><span class="zh">節點圖片 / Logo (可拖曳或選取，任意格式)</span><span class="en">Milestone Image / Logo (Drag &amp; Drop or Select)</span></label>
+            <div class="image-dropzone ${ev.image ? "has-image" : ""}" data-idx="${idx}" tabindex="0">
+              ${ev.image ? `
+                <div class="image-preview-wrap">
+                  <img src="${ev.image}" alt="Logo" class="image-preview-thumb" />
+                  <div class="image-preview-meta">
+                    <span class="image-preview-status">✅ <span class="zh">圖片已就緒 (輸出尺寸自動統一)</span><span class="en">Ready (Uniform Output Size)</span></span>
+                    <div class="image-preview-actions">
+                      <button type="button" class="btn btn-light btn-xs" data-action="replace-img" data-idx="${idx}"><span class="zh">更換圖片</span><span class="en">Replace</span></button>
+                      <button type="button" class="btn btn-danger btn-xs" data-action="remove-img" data-idx="${idx}"><span class="zh">✕ 移除</span><span class="en">✕ Remove</span></button>
+                    </div>
+                  </div>
+                </div>
+              ` : `
+                <div class="image-drop-placeholder">
+                  <span class="image-drop-icon">🖼️</span>
+                  <div class="image-drop-text">
+                    <span class="zh"><strong>拖曳圖片至此</strong> 或 <span class="drop-browse-link">點擊選取</span></span>
+                    <span class="en"><strong>Drag image here</strong> or <span class="drop-browse-link">browse</span></span>
+                  </div>
+                  <span class="image-drop-subtext"><span class="zh">支援 PNG, JPG, SVG, WebP 等任意格式 (可 Ctrl+V 貼上)</span><span class="en">Any format (PNG, JPG, SVG, WebP, paste)</span></span>
+                </div>
+              `}
+              <input type="file" accept="image/*" class="image-file-input" data-idx="${idx}" style="display:none;" />
+            </div>
+          </div>
           <div class="field-row-2col">
             <div class="field-group">
               <label><span class="zh">圖框線條 (狀態)</span><span class="en">Border Style (Status)</span></label>
@@ -1607,6 +2385,7 @@
 
       // Attach listeners for text/select/checkbox inputs
       container.querySelectorAll("input, textarea, select").forEach(input => {
+        if (input.classList.contains("image-file-input")) return;
         const eventType = input.type === "checkbox" || input.tagName === "SELECT" ? "change" : "input";
         input.addEventListener(eventType, (e) => {
           const idx = parseInt(e.target.dataset.idx, 10);
@@ -1625,25 +2404,113 @@
         });
       });
 
-      // Attach listeners for move/delete buttons
+      // Attach listeners for move/delete/image buttons
       container.querySelectorAll("button[data-action]").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
           const idx = parseInt(btn.dataset.idx, 10);
           const action = btn.dataset.action;
           if (action === "left" && idx > 0) {
             const tmp = state.events[idx - 1];
             state.events[idx - 1] = state.events[idx];
             state.events[idx] = tmp;
+            saveState();
+            renderEventsEditor();
+            renderCanvas();
           } else if (action === "right" && idx < state.events.length - 1) {
             const tmp = state.events[idx + 1];
             state.events[idx + 1] = state.events[idx];
             state.events[idx] = tmp;
+            saveState();
+            renderEventsEditor();
+            renderCanvas();
           } else if (action === "delete" && state.events.length > 1) {
             state.events.splice(idx, 1);
+            saveState();
+            renderEventsEditor();
+            renderCanvas();
+          } else if (action === "remove-img") {
+            state.events[idx].image = null;
+            saveState();
+            renderEventsEditor();
+            renderCanvas();
+            showToast("已移除該節點圖片", "Removed milestone image");
+          } else if (action === "replace-img") {
+            const fileInput = container.querySelector(`.image-file-input[data-idx="${idx}"]`);
+            if (fileInput) fileInput.click();
           }
-          saveState();
-          renderEventsEditor();
-          renderCanvas();
+        });
+      });
+
+      // Attach listeners for image dropzones
+      container.querySelectorAll(".image-dropzone").forEach(zone => {
+        const idx = parseInt(zone.dataset.idx, 10);
+        const fileInput = zone.querySelector(".image-file-input");
+
+        zone.addEventListener("click", (e) => {
+          if (e.target.closest("button[data-action]")) return;
+          if (!state.events[idx].image || e.target.closest(".drop-browse-link") || e.target.closest(".image-drop-placeholder")) {
+            fileInput.click();
+          }
+        });
+
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            processUploadedFile(file, (dataUrl) => {
+              state.events[idx].image = dataUrl;
+              saveState();
+              renderEventsEditor();
+              renderCanvas();
+              showToast("已成功載入圖片！", "Image loaded successfully!");
+            });
+          }
+          e.target.value = "";
+        });
+
+        zone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add("drag-over");
+        });
+        zone.addEventListener("dragleave", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove("drag-over");
+        });
+        zone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove("drag-over");
+          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            const file = e.dataTransfer.files[0];
+            processUploadedFile(file, (dataUrl) => {
+              state.events[idx].image = dataUrl;
+              saveState();
+              renderEventsEditor();
+              renderCanvas();
+              showToast("已成功載入圖片！", "Image loaded successfully!");
+            });
+          }
+        });
+
+        zone.addEventListener("paste", (e) => {
+          const items = e.clipboardData?.items;
+          if (items) {
+            for (let i = 0; i < items.length; i++) {
+              if (items[i].type.indexOf("image") !== -1) {
+                const file = items[i].getAsFile();
+                processUploadedFile(file, (dataUrl) => {
+                  state.events[idx].image = dataUrl;
+                  saveState();
+                  renderEventsEditor();
+                  renderCanvas();
+                  showToast("已從剪貼簿貼上圖片！", "Pasted image from clipboard!");
+                });
+                break;
+              }
+            }
+          }
         });
       });
     }
@@ -1729,6 +2596,8 @@
       }
     }
 
+    let hoveredDropNodeIdx = -1;
+
     function renderCanvas() {
       const canvas = document.getElementById("timelineCanvas");
       const ctx = canvas.getContext("2d");
@@ -1736,6 +2605,11 @@
       const n = state.events.length;
 
       const fontFamily = s.fontFamily || DEFAULT_SETTINGS.fontFamily;
+      const isDarkBg = s.bgMode === "dark" || s.bgMode === "dark_circuit";
+
+      const imgSize = Math.max(20, Math.min(260, s.imageSize || 80));
+      const imgPos = s.imagePosition || "below_time";
+      const imgShape = s.imageShape || "contain";
 
       // Pre-measure text to determine required box height & time label height
       const boxInnerPadX = 16;
@@ -1747,7 +2621,6 @@
       const titleDescGap = 6;
 
       let computedBoxHeight = s.boxMinHeight;
-      let maxTimeHeight = 0;
 
       const measuredEvents = state.events.map(ev => {
         ctx.font = `700 ${s.titleSize}px ${fontFamily}`;
@@ -1759,19 +2632,18 @@
         ctx.font = `600 ${s.timeSize}px ${fontFamily}`;
         const timeLines = ev.time ? wrapLines(ctx, ev.time, s.boxWidth + s.boxGap * 0.6) : [];
 
-        const contentH =
+        let contentH =
           titleLines.length * titleLineHeight +
           (titleLines.length && descLines.length ? titleDescGap : 0) +
           descLines.length * descLineHeight;
 
+        if (imgPos === "inside_box" && ev.image) {
+          contentH += imgSize + 10;
+        }
+
         const neededBoxH = contentH + boxInnerPadY * 2;
         if (neededBoxH > computedBoxHeight) {
           computedBoxHeight = neededBoxH;
-        }
-
-        const timeH = timeLines.length ? (16 + timeLines.length * timeLineHeight) : 0;
-        if (timeH > maxTimeHeight) {
-          maxTimeHeight = timeH;
         }
 
         return {
@@ -1783,8 +2655,29 @@
         };
       });
 
+      // Calculate space required below the horizontal trendline
+      let maxBelowLineHeight = 0;
+      measuredEvents.forEach(m => {
+        const hasImg = !!m.image;
+        const hasTime = m.timeLines && m.timeLines.length > 0;
+        const timeTextH = hasTime ? (m.timeLines.length * timeLineHeight) : 0;
+        let h = 0;
+
+        if (imgPos === "below_time") {
+          h = 12 + timeTextH + (hasImg ? (hasTime ? 10 : 0) + imgSize : 0);
+        } else if (imgPos === "above_time") {
+          h = (hasImg ? (10 + imgSize) : 0) + (hasTime ? (hasImg ? 10 : 12) + timeTextH : 0);
+        } else if (imgPos === "beside_time") {
+          h = 14 + Math.max(hasImg ? imgSize : 0, timeTextH);
+        } else {
+          // inside_box
+          h = 12 + timeTextH;
+        }
+        if (h > maxBelowLineHeight) maxBelowLineHeight = h;
+      });
+
       const padTop = 24;
-      const padBottom = Math.max(24, maxTimeHeight + 18);
+      const padBottom = Math.max(34, maxBelowLineHeight + s.dotRadius + 24);
       const padSide = 24;
 
       // Calculate total logical width & height
@@ -1800,7 +2693,7 @@
       const boxTopY = padTop;
       const boxBottomY = boxTopY + computedBoxHeight;
       const lineY = boxBottomY + s.stemLength;
-      const logicalHeight = lineY + s.dotRadius + padBottom;
+      const logicalHeight = lineY + padBottom;
 
       canvas.width = Math.round(logicalWidth * EXPORT_SCALE);
       canvas.height = Math.round(logicalHeight * EXPORT_SCALE);
@@ -1809,13 +2702,13 @@
 
       if (activeTab === "timeline") {
         updateDimensionLabel(canvas);
+        applyCanvasZoom(canvasZoomMode);
       }
 
       ctx.save();
       ctx.scale(EXPORT_SCALE, EXPORT_SCALE);
 
       // 1. Background
-      const isDarkBg = s.bgMode === "dark" || s.bgMode === "dark_circuit";
       if (s.bgMode === "white" || s.bgMode === "circuit") {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, logicalWidth, logicalHeight);
@@ -1840,7 +2733,6 @@
       ctx.lineWidth = s.mainLineWidth;
       ctx.lineCap = "round";
 
-      // Find first non-solid event index if user wants future timeline segments dashed
       const firstNonSolidIdx = s.futureMainLineDashed
         ? measuredEvents.findIndex(e => e.borderStyle !== "solid")
         : -1;
@@ -1852,7 +2744,6 @@
         ctx.lineTo(lineEndX, lineY);
         ctx.stroke();
       } else {
-        // Solid up to the node before firstNonSolidIdx (or up to firstNonSolidIdx if > 0)
         const transitionX = firstNonSolidIdx === 0
           ? lineStartX
           : firstCenterX + (firstNonSolidIdx - 1) * stepX;
@@ -1886,12 +2777,13 @@
         ctx.fill();
       }
 
-      // 3. Draw Each Event Node (Stem + Box + Text + Circle + Time Below)
+      // 3. Draw Each Event Node (Stem + Box + Text + Circle + Time + Image)
       measuredEvents.forEach((m, idx) => {
         const cx = firstCenterX + idx * stepX;
         const boxX = cx - s.boxWidth / 2;
+        const img = m.image ? getOrLoadImage(m.image) : null;
 
-        // Vertical Stem Line (matches event's borderStyle: solid / dashed / dotted)
+        // Vertical Stem Line
         ctx.save();
         ctx.strokeStyle = s.lineColor;
         ctx.lineWidth = s.boxBorderWidth;
@@ -1908,14 +2800,12 @@
         ctx.fillStyle = m.inverted ? s.lineColor : s.boxFillColor;
         ctx.fill();
 
-        // If inverted + dashed/dotted, draw a crisp outer border or inner white dashed border so it's clearly visible
         ctx.lineWidth = s.boxBorderWidth;
         ctx.strokeStyle = s.lineColor;
         applyDashStyle(ctx, m.borderStyle, s.boxBorderWidth);
         ctx.stroke();
 
         if (m.inverted && m.borderStyle !== "solid") {
-          // Add an inner dashed white ring so the dashed status is obvious even when inverted
           const inset = s.boxBorderWidth + 2.5;
           drawRoundedRect(
             ctx,
@@ -1933,9 +2823,6 @@
         ctx.restore();
 
         // Circle Node on Main Line
-        // - solid: filled circle
-        // - dashed (ongoing): bullseye double-ring (outer ring + inner dot)
-        // - dotted (future): hollow circle with white center
         ctx.save();
         ctx.setLineDash([]);
         const fallbackNodeBg = isDarkBg ? "#0b1325" : "#ffffff";
@@ -1969,10 +2856,15 @@
         }
         ctx.restore();
 
-        // Text Inside Box (Vertically Centered)
+        // Text & Image Inside Box (if inside_box)
         let curY = boxTopY + (computedBoxHeight - m.contentH) / 2;
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
+
+        if (imgPos === "inside_box" && img) {
+          drawUniformImage(ctx, img, cx, curY + imgSize / 2, imgSize, imgShape, isDarkBg, s.lineColor);
+          curY += imgSize + 10;
+        }
 
         // Title Lines
         if (m.titleLines.length) {
@@ -1997,19 +2889,179 @@
           }
         }
 
-        // Time Label Below the Node
-        if (m.timeLines.length) {
+        // Time Label & Picture Below the Trend Line
+        if (imgPos === "below_time") {
           let timeY = lineY + s.dotRadius + 12;
-          ctx.font = `600 ${s.timeSize}px ${fontFamily}`;
-          ctx.fillStyle = s.timeColor;
-          for (const tLine of m.timeLines) {
-            ctx.fillText(tLine, cx, timeY);
-            timeY += timeLineHeight;
+          if (m.timeLines.length) {
+            ctx.font = `600 ${s.timeSize}px ${fontFamily}`;
+            ctx.fillStyle = s.timeColor;
+            for (const tLine of m.timeLines) {
+              ctx.fillText(tLine, cx, timeY);
+              timeY += timeLineHeight;
+            }
           }
+          if (img) {
+            const imgY = (m.timeLines.length ? timeY + 8 : lineY + s.dotRadius + 14) + imgSize / 2;
+            drawUniformImage(ctx, img, cx, imgY, imgSize, imgShape, isDarkBg, s.lineColor);
+          }
+        } else if (imgPos === "above_time") {
+          let belowDotY = lineY + s.dotRadius + 12;
+          if (img) {
+            const imgY = belowDotY + imgSize / 2;
+            drawUniformImage(ctx, img, cx, imgY, imgSize, imgShape, isDarkBg, s.lineColor);
+            belowDotY += imgSize + 10;
+          }
+          if (m.timeLines.length) {
+            ctx.font = `600 ${s.timeSize}px ${fontFamily}`;
+            ctx.fillStyle = s.timeColor;
+            for (const tLine of m.timeLines) {
+              ctx.fillText(tLine, cx, belowDotY);
+              belowDotY += timeLineHeight;
+            }
+          }
+        } else if (imgPos === "beside_time") {
+          if (img && m.timeLines.length) {
+            const timeBlockH = m.timeLines.length * timeLineHeight;
+            const totalH = Math.max(imgSize, timeBlockH);
+            const blockCenterY = lineY + s.dotRadius + 14 + totalH / 2;
+            const imgCenterX = cx - imgSize / 2 - 8;
+            drawUniformImage(ctx, img, imgCenterX, blockCenterY, imgSize, imgShape, isDarkBg, s.lineColor);
+
+            let tY = blockCenterY - timeBlockH / 2 + 1;
+            ctx.font = `600 ${s.timeSize}px ${fontFamily}`;
+            ctx.fillStyle = s.timeColor;
+            ctx.textAlign = "left";
+            for (const tLine of m.timeLines) {
+              ctx.fillText(tLine, cx + 8, tY);
+              tY += timeLineHeight;
+            }
+            ctx.textAlign = "center";
+          } else if (img) {
+            const imgY = lineY + s.dotRadius + 14 + imgSize / 2;
+            drawUniformImage(ctx, img, cx, imgY, imgSize, imgShape, isDarkBg, s.lineColor);
+          } else if (m.timeLines.length) {
+            let timeY = lineY + s.dotRadius + 12;
+            ctx.font = `600 ${s.timeSize}px ${fontFamily}`;
+            ctx.fillStyle = s.timeColor;
+            for (const tLine of m.timeLines) {
+              ctx.fillText(tLine, cx, timeY);
+              timeY += timeLineHeight;
+            }
+          }
+        } else if (imgPos === "inside_box") {
+          if (m.timeLines.length) {
+            let timeY = lineY + s.dotRadius + 12;
+            ctx.font = `600 ${s.timeSize}px ${fontFamily}`;
+            ctx.fillStyle = s.timeColor;
+            for (const tLine of m.timeLines) {
+              ctx.fillText(tLine, cx, timeY);
+              timeY += timeLineHeight;
+            }
+          }
+        }
+
+        // Draw Canvas Drop Target Highlight (if user is currently dragging an image over this node!)
+        if (hoveredDropNodeIdx === idx) {
+          ctx.save();
+          ctx.strokeStyle = "#0284c7";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          const hPad = 12;
+          drawRoundedRect(
+            ctx,
+            boxX - hPad,
+            boxTopY - hPad,
+            s.boxWidth + hPad * 2,
+            computedBoxHeight + s.stemLength + s.dotRadius + maxBelowLineHeight + hPad * 2,
+            12
+          );
+          ctx.stroke();
+
+          // Highlight circle around node dot
+          ctx.setLineDash([]);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(cx, lineY, s.dotRadius + 8, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Drop target tooltip pill
+          ctx.fillStyle = "#0284c7";
+          const pillW = 126;
+          const pillH = 26;
+          drawRoundedRect(ctx, cx - pillW / 2, boxTopY - 34, pillW, pillH, 6);
+          ctx.fill();
+          ctx.font = "700 12px sans-serif";
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("📥 放下以加入圖片", cx, boxTopY - 21);
+          ctx.restore();
         }
       });
 
       ctx.restore();
+    }
+
+    // Canvas Drag & Drop Listeners ("pictures can be dragged in the path")
+    const tCanvasEl = document.getElementById("timelineCanvas");
+    if (tCanvasEl) {
+      tCanvasEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        const rect = tCanvasEl.getBoundingClientRect();
+        const s = state.settings;
+        const n = state.events.length;
+        if (n === 0) return;
+
+        const scaleX = (tCanvasEl.width / EXPORT_SCALE) / rect.width;
+        const logicalX = (e.clientX - rect.left) * scaleX;
+
+        const padSide = 24;
+        const firstCenterX = padSide + s.lineOverhang;
+        const stepX = s.boxWidth + s.boxGap;
+
+        let closestIdx = -1;
+        let minDist = Infinity;
+        for (let i = 0; i < n; i++) {
+          const cx = firstCenterX + i * stepX;
+          const dist = Math.abs(logicalX - cx);
+          if (dist < (s.boxWidth + s.boxGap) / 2 && dist < minDist) {
+            minDist = dist;
+            closestIdx = i;
+          }
+        }
+
+        if (hoveredDropNodeIdx !== closestIdx) {
+          hoveredDropNodeIdx = closestIdx;
+          renderCanvas();
+        }
+      });
+
+      tCanvasEl.addEventListener("dragleave", (e) => {
+        hoveredDropNodeIdx = -1;
+        renderCanvas();
+      });
+
+      tCanvasEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const targetIdx = hoveredDropNodeIdx;
+        hoveredDropNodeIdx = -1;
+        if (targetIdx >= 0 && targetIdx < state.events.length && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          const file = e.dataTransfer.files[0];
+          processUploadedFile(file, (dataUrl) => {
+            state.events[targetIdx].image = dataUrl;
+            saveState();
+            renderEventsEditor();
+            renderCanvas();
+            showToast(
+              `已成功將圖片套用至節點 #${targetIdx + 1} (${state.events[targetIdx].title || ""})！`,
+              `Applied image to milestone #${targetIdx + 1} (${state.events[targetIdx].title || ""})!`
+            );
+          });
+        } else {
+          renderCanvas();
+        }
+      });
     }
 
     // Add Event Button
@@ -2019,7 +3071,8 @@
         desc: "Next phase / target plan",
         time: "2027+",
         borderStyle: "dashed",
-        inverted: false
+        inverted: false,
+        image: null
       });
       saveState();
       renderEventsEditor();
@@ -2356,6 +3409,7 @@
 
       if (activeTab === "stats") {
         updateDimensionLabel(canvas);
+        applyCanvasZoom(canvasZoomMode);
       }
 
       ctx.save();
@@ -3167,6 +4221,7 @@
 
       if (activeTab === "creed") {
         updateDimensionLabel(canvas);
+        applyCanvasZoom(canvasZoomMode);
       }
 
       ctx.save();
@@ -3450,10 +4505,236 @@
     function getActiveCanvas() {
       if (activeTab === "stats") return document.getElementById("statsCanvas");
       if (activeTab === "creed") return document.getElementById("creedCanvas");
+      if (activeTab === "net") return document.getElementById("netCanvas");
       return document.getElementById("timelineCanvas");
     }
 
+    // =========================================================================
+    // CANVAS ZOOM & PREVIEW VIEWPORT CONTROLS
+    // =========================================================================
+    const PREV_COLLAPSED_KEY = "ppt_preview_collapsed_v2";
+    const PREV_PINNED_KEY = "ppt_preview_pinned_v2";
+    const PREV_SPLIT_KEY = "ppt_preview_split_v2";
+    const PREV_HEIGHT_MODE_KEY = "ppt_preview_height_mode_v2";
+    const PREV_HEIGHT_PX_KEY = "ppt_preview_height_px_v2";
+    const PREV_ZOOM_KEY = "ppt_canvas_zoom_v2";
+
+    let canvasZoomMode = localStorage.getItem(PREV_ZOOM_KEY) || "fit"; // default to 'fit' to prevent huge preview
+    let isPreviewCollapsed = localStorage.getItem(PREV_COLLAPSED_KEY) === "true";
+    let isPreviewPinned = localStorage.getItem(PREV_PINNED_KEY) !== "false"; // default pinned
+    let isSplitLayout = localStorage.getItem(PREV_SPLIT_KEY) === "true";
+    let previewHeightMode = localStorage.getItem(PREV_HEIGHT_MODE_KEY) || "std"; // 'compact' | 'std' | 'large' | 'full' | 'custom'
+    let previewHeightPx = parseInt(localStorage.getItem(PREV_HEIGHT_PX_KEY), 10) || 320;
+
+    function applyCanvasZoom(mode) {
+      canvasZoomMode = mode;
+      localStorage.setItem(PREV_ZOOM_KEY, mode);
+
+      const wrapper = document.querySelector(".canvas-wrapper");
+      const canvas = getActiveCanvas();
+      if (!canvas || !wrapper) return;
+
+      const buttons = {
+        fit: document.getElementById("zoomFitBtn"),
+        "100": document.getElementById("zoom100Btn"),
+        "125": document.getElementById("zoom125Btn"),
+        "150": document.getElementById("zoom150Btn")
+      };
+
+      Object.keys(buttons).forEach(k => {
+        if (buttons[k]) buttons[k].classList.toggle("active", k === mode);
+      });
+
+      if (mode === "fit") {
+        canvas.style.maxWidth = "100%";
+        canvas.style.maxHeight = "100%";
+        canvas.style.width = "auto";
+        canvas.style.height = "auto";
+        canvas.style.objectFit = "contain";
+        wrapper.style.justifyContent = "center";
+      } else {
+        const factor = mode === "125" ? 1.25 : mode === "150" ? 1.5 : 1.0;
+        const logicalW = Math.round((canvas.width / EXPORT_SCALE) * factor);
+        const logicalH = Math.round((canvas.height / EXPORT_SCALE) * factor);
+        canvas.style.maxWidth = "none";
+        canvas.style.maxHeight = "none";
+        canvas.style.width = logicalW + "px";
+        canvas.style.height = logicalH + "px";
+        canvas.style.objectFit = "fill";
+        wrapper.style.justifyContent = (logicalW + 40 > wrapper.clientWidth) ? "flex-start" : "center";
+      }
+    }
+
+    function applyPreviewCollapseUI(collapsed) {
+      isPreviewCollapsed = !!collapsed;
+      localStorage.setItem(PREV_COLLAPSED_KEY, isPreviewCollapsed);
+      const section = document.querySelector(".preview-section");
+      if (section) section.classList.toggle("is-collapsed", isPreviewCollapsed);
+
+      const btn = document.getElementById("togglePreviewCollapseBtn");
+      if (btn) {
+        btn.classList.toggle("active", isPreviewCollapsed);
+        if (isPreviewCollapsed) {
+          btn.innerHTML = `<span class="zh">🔼 展開預覽</span><span class="en">🔼 Expand</span>`;
+          btn.title = isEn() ? "Expand preview (Shortcut: P)" : "展開預覽畫布 (快速鍵 P)";
+        } else {
+          btn.innerHTML = `<span class="zh">🔽 收合預覽</span><span class="en">🔽 Collapse</span>`;
+          btn.title = isEn() ? "Collapse preview (Shortcut: P) — Maximize editing area" : "收合預覽 (快速鍵 P) — 讓下方編輯區佔滿全螢幕";
+        }
+      }
+    }
+
+    function togglePreviewCollapse() {
+      applyPreviewCollapseUI(!isPreviewCollapsed);
+      if (!isPreviewCollapsed) {
+        applyCanvasZoom(canvasZoomMode);
+      }
+    }
+
+    function applyPreviewPinUI(pinned) {
+      isPreviewPinned = !!pinned;
+      localStorage.setItem(PREV_PINNED_KEY, isPreviewPinned);
+      const section = document.querySelector(".preview-section");
+      if (section) section.classList.toggle("is-unpinned", !isPreviewPinned);
+
+      const btn = document.getElementById("togglePreviewPinBtn");
+      if (btn) {
+        btn.classList.toggle("active", isPreviewPinned);
+        if (isPreviewPinned) {
+          btn.innerHTML = `<span class="zh">📌 固定置頂</span><span class="en">📌 Sticky</span>`;
+          btn.title = isEn() ? "Preview is pinned to top. Click to unpin (scroll with page)" : "預覽已固定置頂。點擊取消置頂 (隨頁面滾動)";
+        } else {
+          btn.innerHTML = `<span class="zh">🔓 隨頁滾動</span><span class="en">🔓 Scroll</span>`;
+          btn.title = isEn() ? "Preview scrolls with page. Click to pin on top" : "預覽隨頁面滾動。點擊恢復固定置頂";
+        }
+      }
+    }
+
+    function togglePreviewPin() {
+      applyPreviewPinUI(!isPreviewPinned);
+    }
+
+    function applySplitLayoutUI(split) {
+      isSplitLayout = !!split;
+      localStorage.setItem(PREV_SPLIT_KEY, isSplitLayout);
+      const container = document.getElementById("appMainLayout");
+      if (container) container.classList.toggle("layout-split", isSplitLayout);
+
+      const btn = document.getElementById("toggleLayoutSplitBtn");
+      if (btn) {
+        btn.classList.toggle("active", isSplitLayout);
+        if (isSplitLayout) {
+          btn.innerHTML = `<span class="zh">📑 左右並排中</span><span class="en">📑 Split Active</span>`;
+          btn.title = isEn() ? "Side-by-side mode active. Click to switch to stacked layout" : "左右並排模式中。點擊切換為上下排列";
+        } else {
+          btn.innerHTML = `<span class="zh">📑 左右並排</span><span class="en">📑 Split View</span>`;
+          btn.title = isEn() ? "Switch to Side-by-Side editing (Editor left, Preview right)" : "切換左右並排編輯 (左側編輯、右側預覽)";
+        }
+      }
+      applyCanvasZoom(canvasZoomMode);
+    }
+
+    function toggleSplitLayout() {
+      applySplitLayoutUI(!isSplitLayout);
+    }
+
+    function applyPreviewHeightMode(mode, customPx = null) {
+      previewHeightMode = mode;
+      localStorage.setItem(PREV_HEIGHT_MODE_KEY, mode);
+      const section = document.querySelector(".preview-section");
+
+      const heightBtns = {
+        compact: document.getElementById("prevHeightCompactBtn"),
+        std: document.getElementById("prevHeightStdBtn"),
+        large: document.getElementById("prevHeightLargeBtn"),
+        full: document.getElementById("prevHeightFullBtn")
+      };
+      Object.keys(heightBtns).forEach(k => {
+        if (heightBtns[k]) heightBtns[k].classList.toggle("active", k === mode);
+      });
+
+      if (mode === "full") {
+        if (section) section.classList.add("height-full");
+      } else {
+        if (section) section.classList.remove("height-full");
+        let px = customPx;
+        if (!px) {
+          if (mode === "compact") px = 200;
+          else if (mode === "large") px = 450;
+          else px = 320;
+        }
+        previewHeightPx = px;
+        localStorage.setItem(PREV_HEIGHT_PX_KEY, px);
+        document.documentElement.style.setProperty("--preview-height", px + "px");
+        const tooltip = document.getElementById("previewResizerTooltip");
+        if (tooltip) tooltip.textContent = px + "px";
+      }
+
+      applyCanvasZoom(canvasZoomMode);
+    }
+
+    function initPreviewResizer() {
+      const resizer = document.getElementById("previewResizer");
+      const tooltip = document.getElementById("previewResizerTooltip");
+      if (!resizer) return;
+
+      let isDragging = false;
+      let startY = 0;
+      let startH = 0;
+
+      resizer.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        isDragging = true;
+        startY = e.clientY;
+        const wrapper = document.querySelector(".canvas-wrapper");
+        startH = wrapper ? wrapper.getBoundingClientRect().height : previewHeightPx;
+        resizer.classList.add("is-dragging");
+        document.body.style.cursor = "row-resize";
+        document.body.style.userSelect = "none";
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        const delta = e.clientY - startY;
+        let newH = Math.round(startH + delta);
+        newH = Math.max(120, Math.min(newH, Math.round(window.innerHeight * 0.82)));
+
+        document.documentElement.style.setProperty("--preview-height", newH + "px");
+        previewHeightPx = newH;
+        if (tooltip) tooltip.textContent = newH + "px";
+
+        const section = document.querySelector(".preview-section");
+        if (section) section.classList.remove("height-full");
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!isDragging) return;
+        isDragging = false;
+        resizer.classList.remove("is-dragging");
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+        applyPreviewHeightMode("custom", previewHeightPx);
+      });
+
+      resizer.addEventListener("dblclick", () => {
+        applyPreviewHeightMode("std", 320);
+        showToast("📐 已還原為標準預覽高度 320px", "📐 Reset to standard preview height 320px");
+      });
+    }
+
+    function jumpToEditor() {
+      const paneId = activeTab === "net" ? "paneNet" : activeTab === "creed" ? "paneCreed" : activeTab === "stats" ? "paneStats" : "paneTimeline";
+      const pane = document.getElementById(paneId);
+      if (pane) {
+        pane.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
     function isActiveCanvasDark() {
+      if (activeTab === "net") {
+        const bg = netState.settings.n_bgMode;
+        return bg === "dark_tech" || bg === "dark_circuit" || netState.settings.n_boxBgColor === "#132038";
+      }
       if (activeTab === "stats") {
         const bg = statsState.settings.s_bgMode;
         return bg === "dark_circuit" || bg === "dark" || statsState.settings.s_cellBgColor === "#132038";
@@ -3476,7 +4757,13 @@
 
     function applyCanvasPalette(mode, applyAll = false) {
       const isDark = mode === "dark";
-      const targets = applyAll ? ["timeline", "stats", "creed"] : [activeTab];
+      const targets = applyAll ? ["timeline", "stats", "creed", "net"] : [activeTab];
+      if (targets.includes("net")) {
+        Object.assign(netState.settings, isDark ? DARK_NET_COLORS : LIGHT_NET_COLORS);
+        saveNetState();
+        syncNetSettingsUI();
+        renderNetCanvas();
+      }
 
       if (targets.includes("timeline")) {
         Object.assign(state.settings, isDark ? DARK_TIMELINE_COLORS : LIGHT_TIMELINE_COLORS);
@@ -3561,6 +4848,9 @@
       renderStatsEditor();
       renderCreedEditor();
       updateDimensionLabel(getActiveCanvas());
+      applyPreviewCollapseUI(isPreviewCollapsed);
+      applyPreviewPinUI(isPreviewPinned);
+      applySplitLayoutUI(isSplitLayout);
     }
 
     document.getElementById("langToggle").addEventListener("click", () => {
@@ -3570,12 +4860,16 @@
     });
 
     function switchTab(tabName) {
-      activeTab = ["timeline", "stats", "creed"].includes(tabName) ? tabName : "timeline";
+      activeTab = ["timeline", "stats", "creed", "net"].includes(tabName) ? tabName : "timeline";
       localStorage.setItem(ACTIVE_TAB_KEY, activeTab);
 
       document.getElementById("tabBtnTimeline").classList.toggle("active", activeTab === "timeline");
       document.getElementById("tabBtnStats").classList.toggle("active", activeTab === "stats");
       document.getElementById("tabBtnCreed").classList.toggle("active", activeTab === "creed");
+      document.getElementById("tabBtnNet").classList.toggle("active", activeTab === "net");
+      document.getElementById("paneNet").classList.toggle("active", activeTab === "net");
+      document.getElementById("netCanvas").style.display = activeTab === "net" ? "block" : "none";
+      document.getElementById("legendNet").style.display = activeTab === "net" ? "flex" : "none";
 
       document.getElementById("paneTimeline").classList.toggle("active", activeTab === "timeline");
       document.getElementById("paneStats").classList.toggle("active", activeTab === "stats");
@@ -3591,15 +4885,97 @@
 
       updateDimensionLabel(getActiveCanvas());
       syncCanvasThemePills();
+      applyCanvasZoom(canvasZoomMode);
     }
 
     document.getElementById("tabBtnTimeline").addEventListener("click", () => switchTab("timeline"));
     document.getElementById("tabBtnStats").addEventListener("click", () => switchTab("stats"));
     document.getElementById("tabBtnCreed").addEventListener("click", () => switchTab("creed"));
+    document.getElementById("tabBtnNet").addEventListener("click", () => switchTab("net"));
+
+    // Preview Zoom Button Listeners
+    document.getElementById("zoomFitBtn")?.addEventListener("click", () => applyCanvasZoom("fit"));
+    document.getElementById("zoom100Btn")?.addEventListener("click", () => applyCanvasZoom("100"));
+    document.getElementById("zoom125Btn")?.addEventListener("click", () => applyCanvasZoom("125"));
+    document.getElementById("zoom150Btn")?.addEventListener("click", () => applyCanvasZoom("150"));
+
+    // Layout, Collapse, Pin & Height Preset Listeners
+    document.getElementById("togglePreviewCollapseBtn")?.addEventListener("click", togglePreviewCollapse);
+    document.getElementById("togglePreviewPinBtn")?.addEventListener("click", togglePreviewPin);
+    document.getElementById("toggleLayoutSplitBtn")?.addEventListener("click", toggleSplitLayout);
+    document.getElementById("jumpToEditorBtn")?.addEventListener("click", jumpToEditor);
+
+    document.getElementById("prevHeightCompactBtn")?.addEventListener("click", () => applyPreviewHeightMode("compact", 200));
+    document.getElementById("prevHeightStdBtn")?.addEventListener("click", () => applyPreviewHeightMode("std", 320));
+    document.getElementById("prevHeightLargeBtn")?.addEventListener("click", () => applyPreviewHeightMode("large", 450));
+    document.getElementById("prevHeightFullBtn")?.addEventListener("click", () => applyPreviewHeightMode("full"));
+
+    // Global shortcut P for Preview Collapse / Expand
+    window.addEventListener("keydown", (e) => {
+      if ((e.key === "p" || e.key === "P") && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        const tag = (e.target && e.target.tagName) || "";
+        if (!["INPUT", "TEXTAREA", "SELECT"].includes(tag) && !e.target.isContentEditable) {
+          e.preventDefault();
+          togglePreviewCollapse();
+          showToast(
+            isPreviewCollapsed ? "🔽 已收合預覽區（最大化編輯空間）" : "🔼 已展開預覽畫布",
+            isPreviewCollapsed ? "🔽 Preview collapsed (Editing space maximized)" : "🔼 Preview expanded"
+          );
+        }
+      }
+    });
+
+    // Quick Image Size Preset Buttons
+    document.querySelectorAll("button[data-set-imgsize]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sz = parseInt(btn.dataset.setImgsize, 10);
+        state.settings.imageSize = sz;
+        saveState();
+        syncSettingsUI();
+        renderCanvas();
+        showToast(`🖼️ 已將圖片尺寸設定為 ${sz}px！`, `🖼️ Set image size to ${sz}px!`);
+      });
+    });
+
+    // Diagram Overall Scale Up / Down Buttons
+    document.getElementById("scaleUpAllBtn")?.addEventListener("click", () => {
+      const scale = 1.18;
+      state.settings.boxWidth = Math.round(state.settings.boxWidth * scale);
+      state.settings.boxMinHeight = Math.round(state.settings.boxMinHeight * scale);
+      state.settings.boxGap = Math.round(state.settings.boxGap * scale);
+      state.settings.stemLength = Math.round(state.settings.stemLength * scale);
+      state.settings.titleSize = Math.round(state.settings.titleSize * scale);
+      state.settings.descSize = Math.round(state.settings.descSize * scale);
+      state.settings.timeSize = Math.round(state.settings.timeSize * scale);
+      state.settings.imageSize = Math.round((state.settings.imageSize || 80) * scale);
+      state.settings.dotRadius = Math.round(state.settings.dotRadius * scale);
+      saveState();
+      syncSettingsUI();
+      renderCanvas();
+      showToast("🔍 已將圖表所有元素整體放大 +18%！", "🔍 Scaled up all diagram elements by +18%!");
+    });
+
+    document.getElementById("scaleDownAllBtn")?.addEventListener("click", () => {
+      const scale = 0.85;
+      state.settings.boxWidth = Math.max(140, Math.round(state.settings.boxWidth * scale));
+      state.settings.boxMinHeight = Math.max(60, Math.round(state.settings.boxMinHeight * scale));
+      state.settings.boxGap = Math.max(20, Math.round(state.settings.boxGap * scale));
+      state.settings.stemLength = Math.max(20, Math.round(state.settings.stemLength * scale));
+      state.settings.titleSize = Math.max(12, Math.round(state.settings.titleSize * scale));
+      state.settings.descSize = Math.max(10, Math.round(state.settings.descSize * scale));
+      state.settings.timeSize = Math.max(10, Math.round(state.settings.timeSize * scale));
+      state.settings.imageSize = Math.max(24, Math.round((state.settings.imageSize || 80) * scale));
+      state.settings.dotRadius = Math.max(6, Math.round(state.settings.dotRadius * scale));
+      saveState();
+      syncSettingsUI();
+      renderCanvas();
+      showToast("🔍 已將圖表所有元素整體縮小 -15%！", "🔍 Scaled down all diagram elements by -15%!");
+    });
 
     // Reset Default Button (resets only the active tab!)
     document.getElementById("resetDefaultBtn").addEventListener("click", () => {
       const useDark = currentTheme === "dark";
+      if (activeTab === "net") { netReset(); return; }
       if (activeTab === "stats") {
         statsState = {
           items: structuredClone(DEFAULT_STATS_ITEMS),
@@ -3733,7 +5109,7 @@
       const canvas = getActiveCanvas();
       const prefix =
         activeTab === "stats" ? "ppt_key_metrics" :
-        activeTab === "creed" ? "ppt_masatu_creed" : "ppt_trendline";
+        activeTab === "creed" ? "ppt_masatu_creed" : activeTab === "net" ? "ppt_collab_network" : "ppt_trendline";
       canvas.toBlob(blob => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
@@ -3763,7 +5139,597 @@
       }
     });
 
-    // Initialize All 3 Tabs, Theme, Language & Activate Current Tab
+    // =========================================================================
+    // TAB 4: GLOBAL COLLABORATION NETWORK (hub-and-spoke, editable connections)
+    // =========================================================================
+    const NET_STORAGE_KEY = "ppt_network_state_v1";
+    const NET_PRESETS_KEY = "ppt_network_presets_v1";
+
+    const DEFAULT_NET_NODES = [
+      {
+        title: "QA & Customer Support",
+        body: "Function: Level-2 customer complaint handling.\nAction: Standardized 8D reporting procedures and root-cause failure analysis (FA).",
+        side: "top", borderStyle: "solid", inverted: false, lineStyle: "solid", linkTo: ""
+      },
+      {
+        title: "Fab Process Integrators",
+        body: "Function: Fix process windows and standardize lithography/etch parameters.\nFunction: Fix oils and seat.\nAction: Align TSMC/ATMC wafer capacities and mitigate production risks.",
+        side: "left", borderStyle: "solid", inverted: false, lineStyle: "solid", linkTo: ""
+      },
+      {
+        title: "OSAT Partners",
+        body: "Function: Subcon capacity and yield management (Amkor, ASE).\nFunction: Direct 2nd capacity and yield management (Amkor, ASE).\nAction: Direct 2nd source qualification of test and assembly sites (WLCSP, HSOP).",
+        side: "right", borderStyle: "solid", inverted: false, lineStyle: "solid", linkTo: ""
+      }
+    ];
+
+    const DEFAULT_NET_SETTINGS = {
+      n_mainTitle: "Global Leadership & OSAT Collaboration Network",
+      n_hubTitle: "Taiwan / Nijmegen (Netherlands) Interface",
+      n_hubBody: "Central alignment hub for overseas leadership placement.\nBridge between engineering, manufacturing, and global business units.",
+      n_fontFamily: '"Segoe UI", Roboto, "Microsoft JhengHei", sans-serif',
+      n_bgMode: "tech",
+      n_primaryColor: "#0c1e3e",
+      n_accentColor: "#3bb8d8",
+      n_textColor: "#111827",
+      n_boxBgColor: "#ffffff",
+      n_invertTextColor: "#ffffff",
+      n_hubTextColor: "#0c1e3e",
+      n_boxWidth: 380,
+      n_hubRadius: 150,
+      n_gap: 90,
+      n_lineWidth: 8,
+      n_bodySize: 15,
+      n_titleSize: 19,
+      n_hubTitleSize: 22,
+      n_mainTitleSize: 34,
+      n_showHudDecor: true
+    };
+
+    const DARK_NET_COLORS = {
+      n_bgMode: "dark_tech", n_primaryColor: "#7dd3fc", n_accentColor: "#22d3ee", n_textColor: "#f1f5f9",
+      n_boxBgColor: "#132038", n_invertTextColor: "#082f49", n_hubTextColor: "#082f49"
+    };
+    const LIGHT_NET_COLORS = {
+      n_bgMode: "tech", n_primaryColor: "#0c1e3e", n_accentColor: "#3bb8d8", n_textColor: "#111827",
+      n_boxBgColor: "#ffffff", n_invertTextColor: "#ffffff", n_hubTextColor: "#0c1e3e"
+    };
+
+    function normalizeNetNode(n) {
+      return {
+        title: n.title ?? "",
+        body: n.body ?? "",
+        side: ["top", "bottom", "left", "right"].includes(n.side) ? n.side : "right",
+        borderStyle: n.borderStyle || "solid",
+        inverted: !!n.inverted,
+        lineStyle: n.lineStyle === "dashed" ? "dashed" : "solid",
+        linkTo: n.linkTo === undefined || n.linkTo === null ? "" : String(n.linkTo)
+      };
+    }
+
+    function loadNetState() {
+      try {
+        const raw = localStorage.getItem(NET_STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            nodes: Array.isArray(p.nodes) ? p.nodes.map(normalizeNetNode) : structuredClone(DEFAULT_NET_NODES),
+            settings: { ...DEFAULT_NET_SETTINGS, ...(p.settings || {}) }
+          };
+        }
+      } catch (e) { console.warn("Failed to load network state:", e); }
+      return { nodes: structuredClone(DEFAULT_NET_NODES), settings: { ...DEFAULT_NET_SETTINGS } };
+    }
+
+    let netState = loadNetState();
+
+    function saveNetState() {
+      try {
+        localStorage.setItem(NET_STORAGE_KEY, JSON.stringify(netState));
+        updateStorageBadgeTime();
+      } catch (e) { console.warn("Failed to save network state:", e); }
+    }
+
+    function getNetPresets() {
+      try { return JSON.parse(localStorage.getItem(NET_PRESETS_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveNetPresets(p) {
+      localStorage.setItem(NET_PRESETS_KEY, JSON.stringify(p));
+      renderNetPresetDropdown();
+    }
+    function renderNetPresetDropdown() {
+      const select = document.getElementById("netPresetSelect");
+      const cur = select.value;
+      const presets = getNetPresets();
+      const count = Object.keys(presets).length;
+      select.innerHTML = `<option value="">${isEn() ? `-- Select Saved Preset (${count}) --` : `-- 選擇已儲存的版本 (${count}) --`}</option>`;
+      Object.keys(presets).forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name; opt.textContent = name;
+        if (name === cur) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    const netSettingIds = Object.keys(DEFAULT_NET_SETTINGS);
+    function syncNetSettingsUI() {
+      netSettingIds.forEach(key => {
+        const el = document.getElementById(key);
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = !!netState.settings[key];
+        else el.value = netState.settings[key];
+        const valSpan = document.getElementById(key + "Val");
+        if (valSpan) valSpan.textContent = netState.settings[key] + "px";
+      });
+    }
+    netSettingIds.forEach(key => {
+      const el = document.getElementById(key);
+      if (!el) return;
+      const evType = el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(evType, () => {
+        if (el.type === "checkbox") netState.settings[key] = el.checked;
+        else if (el.type === "range") {
+          netState.settings[key] = parseFloat(el.value);
+          const v = document.getElementById(key + "Val");
+          if (v) v.textContent = el.value + "px";
+        } else netState.settings[key] = el.value;
+        saveNetState();
+        renderNetCanvas();
+        syncCanvasThemePills();
+      });
+    });
+
+    // ---- text wrapping helpers (supports bold "Function:" lead-ins and CJK) ----
+    function netTokens(str) {
+      return String(str).split(/(\s+|[\u3000-\u9fff\uff00-\uffef])/).filter(s => s !== "");
+    }
+    function netWrapSegs(ctx, segs, maxW, size, font) {
+      const lines = [];
+      let cur = [], curW = 0;
+      segs.forEach(seg => {
+        ctx.font = `${seg.bold ? 800 : 500} ${size}px ${font}`;
+        netTokens(seg.text).forEach(tok => {
+          const w = ctx.measureText(tok).width;
+          if (/^\s+$/.test(tok)) {
+            if (!cur.length) return;
+            cur.push({ text: tok, bold: seg.bold, w }); curW += w; return;
+          }
+          if (curW + w > maxW && cur.length) { lines.push(cur); cur = []; curW = 0; }
+          cur.push({ text: tok, bold: seg.bold, w }); curW += w;
+        });
+      });
+      if (cur.length) lines.push(cur);
+      return lines;
+    }
+    function netBodyLines(ctx, body, maxW, size, font) {
+      const out = [];
+      String(body || "").split("\n").forEach(para => {
+        if (!para.trim()) return;
+        const m = para.match(/^\s*([^:：\n]{1,28}[:：])\s*(.*)$/);
+        const segs = m ? [{ text: m[1] + " ", bold: true }, { text: m[2], bold: false }] : [{ text: para.trim(), bold: false }];
+        netWrapSegs(ctx, segs, maxW, size, font).forEach(l => out.push(l));
+      });
+      return out;
+    }
+    function netDrawLines(ctx, lines, x, y, lh, size, font, color, align) {
+      ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = color;
+      lines.forEach((line, i) => {
+        while (line.length && /^\s+$/.test(line[line.length - 1].text)) line = line.slice(0, -1);
+        const lw = line.reduce((s, sg) => s + sg.w, 0);
+        let px = align === "center" ? x - lw / 2 : x;
+        line.forEach(sg => {
+          ctx.font = `${sg.bold ? 800 : 500} ${size}px ${font}`;
+          ctx.fillText(sg.text, px, y + i * lh + lh / 2);
+          px += sg.w;
+        });
+      });
+    }
+    function netRR(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderNetCanvas() {
+      const canvas = document.getElementById("netCanvas");
+      const ctx = canvas.getContext("2d");
+      const c = netState.settings;
+      const font = c.n_fontFamily || DEFAULT_NET_SETTINGS.n_fontFamily;
+      const bw = c.n_boxWidth, padX = 16, padY = 13, gapG = 24, pad = 40;
+      const bodyLH = Math.round(c.n_bodySize * 1.4);
+      const titleLH = Math.round(c.n_titleSize * 1.35);
+      const gap = c.n_gap;
+
+      const measured = netState.nodes.map((nd, i) => {
+        const titleLines = nd.title.trim() ? netWrapSegs(ctx, [{ text: nd.title, bold: true }], bw - padX * 2, c.n_titleSize, font) : [];
+        const lines = netBodyLines(ctx, nd.body, bw - padX * 2, c.n_bodySize, font);
+        const h = padY * 2 + titleLines.length * titleLH + (titleLines.length && lines.length ? 8 : 0) + lines.length * bodyLH;
+        return { nd, i, titleLines, lines, h: Math.max(h, 44), x: 0, y: 0 };
+      });
+      const groups = { top: [], bottom: [], left: [], right: [] };
+      measured.forEach(m => groups[m.nd.side].push(m));
+
+      // hub text
+      let R = c.n_hubRadius;
+      const hubWrapW = R * 1.5;
+      const hubTitleLH = Math.round(c.n_hubTitleSize * 1.3);
+      const hubTitleLines = c.n_hubTitle.trim() ? netWrapSegs(ctx, [{ text: c.n_hubTitle, bold: true }], hubWrapW, c.n_hubTitleSize, font) : [];
+      const hubBodyLines = netBodyLines(ctx, c.n_hubBody, hubWrapW, c.n_bodySize, font);
+      const hubTextH = hubTitleLines.length * hubTitleLH + (hubTitleLines.length && hubBodyLines.length ? 12 : 0) + hubBodyLines.length * bodyLH;
+      R = Math.max(R, Math.ceil(hubTextH / 2 / 0.74));
+
+      const stackH = arr => arr.reduce((s, m) => s + m.h, 0) + Math.max(0, arr.length - 1) * gapG;
+      const rowW = arr => arr.length * bw + Math.max(0, arr.length - 1) * gapG;
+      const rowH = arr => arr.reduce((s, m) => Math.max(s, m.h), 0);
+
+      const hasHeader = c.n_mainTitle.trim().length > 0;
+      const headerH = hasHeader ? Math.round(c.n_mainTitleSize * 1.3) + 22 : 0;
+      const topH = rowH(groups.top), bottomH = rowH(groups.bottom);
+      const centerW = Math.max(2 * R + 60, rowW(groups.top), rowW(groups.bottom));
+      const midH = Math.max(2 * R + 60, stackH(groups.left), stackH(groups.right));
+      const leftW = groups.left.length ? bw : 0, rightW = groups.right.length ? bw : 0;
+      const gapL = groups.left.length ? gap : 0, gapR = groups.right.length ? gap : 0;
+      const topBlock = groups.top.length ? topH + gap : 0;
+      const bottomBlock = groups.bottom.length ? bottomH + gap : 0;
+
+      const W = Math.round(pad * 2 + leftW + gapL + centerW + gapR + rightW);
+      const H = Math.round(pad + headerH + topBlock + midH + bottomBlock + pad);
+      const cx = pad + leftW + gapL + centerW / 2;
+      const cy = pad + headerH + topBlock + midH / 2;
+
+      canvas.width = W * EXPORT_SCALE;
+      canvas.height = H * EXPORT_SCALE;
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      if (activeTab === "net") { updateDimensionLabel(canvas); applyCanvasZoom(canvasZoomMode); }
+
+      ctx.save();
+      ctx.scale(EXPORT_SCALE, EXPORT_SCALE);
+
+      // background
+      const bg = c.n_bgMode;
+      if (bg === "tech") { ctx.fillStyle = "#f5f6f8"; ctx.fillRect(0, 0, W, H); drawCreedWatermark(ctx, W, H, cy, false); }
+      else if (bg === "dark_tech") { ctx.fillStyle = "#0b1325"; ctx.fillRect(0, 0, W, H); drawCreedWatermark(ctx, W, H, cy, true); }
+      else if (bg === "circuit") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H); drawCircuitPattern(ctx, W, H, false); }
+      else if (bg === "dark_circuit") { ctx.fillStyle = "#0b1325"; ctx.fillRect(0, 0, W, H); drawCircuitPattern(ctx, W, H, true); }
+      else if (bg === "white") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H); }
+      else ctx.clearRect(0, 0, W, H);
+
+      if (hasHeader) {
+        ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.font = `800 ${c.n_mainTitleSize}px ${font}`;
+        ctx.fillStyle = c.n_primaryColor;
+        ctx.fillText(c.n_mainTitle, pad, pad);
+      }
+
+      // positions
+      const topBottomY = pad + headerH + topH;
+      groups.top.forEach((m, k) => { m.x = cx - rowW(groups.top) / 2 + k * (bw + gapG); m.y = topBottomY - m.h; });
+      const botY = cy + midH / 2 + gap;
+      groups.bottom.forEach((m, k) => { m.x = cx - rowW(groups.bottom) / 2 + k * (bw + gapG); m.y = botY; });
+      let yy = cy - stackH(groups.left) / 2;
+      groups.left.forEach(m => { m.x = pad; m.y = yy; yy += m.h + gapG; });
+      yy = cy - stackH(groups.right) / 2;
+      groups.right.forEach(m => { m.x = W - pad - bw; m.y = yy; yy += m.h + gapG; });
+
+      // connectors
+      const lw = c.n_lineWidth;
+      const conns = [];
+      Object.keys(groups).forEach(side => {
+        const arr = groups[side], k = arr.length;
+        arr.forEach((m, j) => {
+          const t = j - (k - 1) / 2;
+          const step = k > 1 ? Math.min(0.62, 1.75 / (k - 1)) : 0;
+          let a, pts, anchor;
+          if (side === "left") {
+            a = Math.PI - t * step;
+            const ax = m.x + bw, ay = m.y + m.h / 2, ex = cx + R * Math.cos(a), ey = cy + R * Math.sin(a), xm = ax + gap / 2 + t * 12;
+            pts = [[ax, ay], [xm, ay], [xm, ey], [ex, ey]]; anchor = [ax, ay];
+          } else if (side === "right") {
+            a = t * step;
+            const ax = m.x, ay = m.y + m.h / 2, ex = cx + R * Math.cos(a), ey = cy + R * Math.sin(a), xm = ax - gap / 2 - t * 12;
+            pts = [[ax, ay], [xm, ay], [xm, ey], [ex, ey]]; anchor = [ax, ay];
+          } else if (side === "top") {
+            a = -Math.PI / 2 + t * step;
+            const ax = m.x + bw / 2, ay = m.y + m.h, ex = cx + R * Math.cos(a), ey = cy + R * Math.sin(a), ym = ay + gap / 2 + t * 12;
+            pts = [[ax, ay], [ax, ym], [ex, ym], [ex, ey]]; anchor = [ax, ay];
+          } else {
+            a = Math.PI / 2 - t * step;
+            const ax = m.x + bw / 2, ay = m.y, ex = cx + R * Math.cos(a), ey = cy + R * Math.sin(a), ym = ay - gap / 2 - t * 12;
+            pts = [[ax, ay], [ax, ym], [ex, ym], [ex, ey]]; anchor = [ax, ay];
+          }
+          conns.push({ m, pts, anchor });
+        });
+      });
+
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      conns.forEach(({ m, pts }) => {
+        const dash = m.nd.lineStyle === "dashed" ? [14, 10] : [];
+        const trace = (w, col) => {
+          ctx.setLineDash(dash); ctx.lineWidth = w; ctx.strokeStyle = col;
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.stroke();
+        };
+        trace(lw, c.n_primaryColor);
+        trace(Math.max(2, lw * 0.36), c.n_accentColor);
+        ctx.setLineDash([]);
+        const end = pts[pts.length - 1];
+        ctx.fillStyle = c.n_accentColor; ctx.strokeStyle = c.n_primaryColor; ctx.lineWidth = Math.max(2, lw * 0.4);
+        ctx.beginPath(); ctx.arc(end[0], end[1], lw * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      // extra node-to-node links
+      netState.nodes.forEach((nd, i) => {
+        const j = parseInt(nd.linkTo, 10);
+        if (isNaN(j) || j === i || !measured[j]) return;
+        const a = measured[i], b = measured[j];
+        ctx.setLineDash([9, 7]); ctx.lineWidth = 3; ctx.strokeStyle = c.n_accentColor;
+        ctx.beginPath();
+        ctx.moveTo(a.x + bw / 2, a.y + a.h / 2);
+        ctx.lineTo(b.x + bw / 2, b.y + b.h / 2);
+        ctx.stroke(); ctx.setLineDash([]);
+      });
+
+      // hub
+      if (c.n_showHudDecor) {
+        ctx.strokeStyle = c.n_accentColor;
+        ctx.globalAlpha = 0.55; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+        ctx.beginPath(); ctx.arc(cx, cy, R + 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 0.3; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, R + 30, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath(); ctx.arc(cx, cy, R + 48, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = c.n_accentColor;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      const grad = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+      grad.addColorStop(0, "rgba(255,255,255,0.45)"); grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = c.n_primaryColor;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      let ty = cy - hubTextH / 2;
+      netDrawLines(ctx, hubTitleLines, cx, ty, hubTitleLH, c.n_hubTitleSize, font, c.n_hubTextColor, "center");
+      ty += hubTitleLines.length * hubTitleLH + (hubTitleLines.length && hubBodyLines.length ? 12 : 0);
+      netDrawLines(ctx, hubBodyLines, cx, ty, bodyLH, c.n_bodySize, font, c.n_hubTextColor, "center");
+
+      // node boxes
+      measured.forEach(m => {
+        const nd = m.nd;
+        netRR(ctx, m.x, m.y, bw, m.h, 6);
+        ctx.fillStyle = nd.inverted ? c.n_primaryColor : c.n_boxBgColor;
+        ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = c.n_primaryColor;
+        ctx.setLineDash(nd.borderStyle === "dashed" ? [10, 6] : nd.borderStyle === "dotted" ? [2, 5] : []);
+        ctx.stroke(); ctx.setLineDash([]);
+        const txt = nd.inverted ? c.n_invertTextColor : c.n_textColor;
+        let y = m.y + padY;
+        netDrawLines(ctx, m.titleLines, m.x + bw / 2, y, titleLH, c.n_titleSize, font, nd.inverted ? c.n_invertTextColor : c.n_primaryColor, "center");
+        y += m.titleLines.length * titleLH + (m.titleLines.length && m.lines.length ? 8 : 0);
+        netDrawLines(ctx, m.lines, m.x + padX, y, bodyLH, c.n_bodySize, font, txt, "left");
+        if (c.n_showHudDecor) {
+          ctx.strokeStyle = c.n_accentColor; ctx.lineWidth = 3.5; ctx.lineCap = "butt";
+          ctx.beginPath(); ctx.moveTo(m.x - 3, m.y + 14); ctx.lineTo(m.x - 3, m.y - 3); ctx.lineTo(m.x + 14, m.y - 3); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(m.x + bw + 3, m.y + m.h - 14); ctx.lineTo(m.x + bw + 3, m.y + m.h + 3); ctx.lineTo(m.x + bw - 14, m.y + m.h + 3); ctx.stroke();
+          ctx.lineCap = "round";
+        }
+      });
+      ctx.restore();
+    }
+
+    // ---- node editor ----
+    function netRemapLinks(fn) {
+      netState.nodes.forEach(n => {
+        if (n.linkTo === "") return;
+        const r = fn(parseInt(n.linkTo, 10));
+        n.linkTo = r === null || r === undefined ? "" : String(r);
+      });
+    }
+    function netSideLabel(s, en) {
+      return { top: en ? "⬆ Top" : "⬆ 上方", bottom: en ? "⬇ Bottom" : "⬇ 下方", left: en ? "⬅ Left" : "⬅ 左側", right: en ? "➡ Right" : "➡ 右側" }[s];
+    }
+    function netPrevSame(idx, dir) {
+      const side = netState.nodes[idx].side;
+      for (let i = idx + dir; i >= 0 && i < netState.nodes.length; i += dir) {
+        if (netState.nodes[i].side === side) return i;
+      }
+      return -1;
+    }
+
+    function renderNetEditor() {
+      const container = document.getElementById("netNodesContainer");
+      container.innerHTML = "";
+      const en = isEn();
+      const nodes = netState.nodes;
+
+      nodes.forEach((nd, idx) => {
+        const card = document.createElement("div");
+        const styleClass = nd.borderStyle === "dashed" ? "is-dashed" : nd.borderStyle === "dotted" ? "is-dotted" : "";
+        card.className = `event-card ${styleClass} ${nd.inverted ? "is-inverted" : ""}`.trim();
+        const linkOpts = [`<option value="">${en ? "— none —" : "— 無 —"}</option>`]
+          .concat(nodes.map((o, j) => j === idx ? "" : `<option value="${j}" ${nd.linkTo === String(j) ? "selected" : ""}>#${j + 1} ${escapeHtml(o.title || "")}</option>`)).join("");
+        const sel = (field, val, opts) => `<select data-nfield="${field}" data-idx="${idx}">${opts.map(([v, l]) => `<option value="${v}" ${val === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+
+        card.innerHTML = `
+          <div class="event-card-header">
+            <span class="event-badge"><span class="zh">節點 ${idx + 1}</span><span class="en">Node #${idx + 1}</span></span>
+            <div class="event-controls">
+              <button class="btn btn-light btn-sm" data-naction="up" data-idx="${idx}" title="${en ? "Move earlier on this side" : "同側往前移"}" ${netPrevSame(idx, -1) < 0 ? "disabled" : ""}>▲</button>
+              <button class="btn btn-light btn-sm" data-naction="down" data-idx="${idx}" title="${en ? "Move later on this side" : "同側往後移"}" ${netPrevSame(idx, 1) < 0 ? "disabled" : ""}>▼</button>
+              <button class="btn btn-danger" data-naction="delete" data-idx="${idx}" title="${en ? "Delete Node" : "刪除此節點"}" ${nodes.length <= 1 ? "disabled" : ""}>✕</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label><span class="zh">節點標題</span><span class="en">Node Title</span></label>
+            <input type="text" data-nfield="title" data-idx="${idx}" value="${escapeHtml(nd.title)}" />
+          </div>
+          <div class="field-group">
+            <label><span class="zh">內文 (每行一段；「Function: …」「Action: …」開頭自動粗體)</span><span class="en">Body (one paragraph per line; "Function: …" / "Action: …" lead-ins auto-bold)</span></label>
+            <textarea data-nfield="body" data-idx="${idx}" style="min-height:110px;">${escapeHtml(nd.body)}</textarea>
+          </div>
+          <div class="field-row-2col">
+            <div class="field-group">
+              <label><span class="zh">🔌 連接到中心的方位</span><span class="en">🔌 Connects to hub from</span></label>
+              ${sel("side", nd.side, [["top", netSideLabel("top", en)], ["bottom", netSideLabel("bottom", en)], ["left", netSideLabel("left", en)], ["right", netSideLabel("right", en)]])}
+            </div>
+            <div class="field-group">
+              <label><span class="zh">連接線樣式</span><span class="en">Connector Style</span></label>
+              ${sel("lineStyle", nd.lineStyle, [["solid", en ? "━ Solid" : "━ 實線"], ["dashed", en ? "┅ Dashed" : "┅ 虛線"]])}
+            </div>
+          </div>
+          <div class="field-row-2col">
+            <div class="field-group">
+              <label><span class="zh">↔ 額外連到其他節點</span><span class="en">↔ Also link to node</span></label>
+              <select data-nfield="linkTo" data-idx="${idx}">${linkOpts}</select>
+            </div>
+            <div class="field-group">
+              <label><span class="zh">外框線條樣式</span><span class="en">Border Style</span></label>
+              ${sel("borderStyle", nd.borderStyle, [["solid", en ? "━ Solid" : "━ 實線框"], ["dashed", en ? "┅ Dashed" : "┅ 虛線框"], ["dotted", en ? "⋯ Dotted" : "⋯ 點虛線框"]])}
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="invert-toggle-label">
+              <input type="checkbox" data-nfield="inverted" data-idx="${idx}" ${nd.inverted ? "checked" : ""} />
+              <span><span class="zh">反白底色 (重點強調)</span><span class="en">Invert Fill (Highlight)</span></span>
+            </label>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("input, textarea, select").forEach(input => {
+        const evType = input.type === "checkbox" || input.tagName === "SELECT" ? "change" : "input";
+        input.addEventListener(evType, e => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          const field = e.target.dataset.nfield;
+          if (e.target.type === "checkbox") { netState.nodes[idx][field] = e.target.checked; renderNetEditor(); }
+          else if (e.target.tagName === "SELECT") { netState.nodes[idx][field] = e.target.value; renderNetEditor(); }
+          else {
+            netState.nodes[idx][field] = e.target.value;
+            if (field === "title") {
+              container.querySelectorAll(`select[data-nfield="linkTo"] option[value="${idx}"]`).forEach(o => { o.textContent = `#${idx + 1} ${e.target.value}`; });
+            }
+          }
+          saveNetState();
+          renderNetCanvas();
+        });
+      });
+
+      container.querySelectorAll("button[data-naction]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          const action = btn.dataset.naction;
+          const nodesArr = netState.nodes;
+          if (action === "up" || action === "down") {
+            const other = netPrevSame(idx, action === "up" ? -1 : 1);
+            if (other < 0) return;
+            [nodesArr[idx], nodesArr[other]] = [nodesArr[other], nodesArr[idx]];
+            netRemapLinks(v => v === idx ? other : v === other ? idx : v);
+          } else if (action === "delete" && nodesArr.length > 1) {
+            nodesArr.splice(idx, 1);
+            netRemapLinks(v => v === idx ? null : v > idx ? v - 1 : v);
+          }
+          saveNetState();
+          renderNetEditor();
+          renderNetCanvas();
+        });
+      });
+    }
+
+    document.getElementById("addNetNodeBtn").addEventListener("click", () => {
+      const counts = { top: 0, bottom: 0, left: 0, right: 0 };
+      netState.nodes.forEach(n => counts[n.side]++);
+      const side = Object.keys(counts).sort((a, b) => counts[a] - counts[b])[0];
+      netState.nodes.push(normalizeNetNode({ title: isEn() ? "New Partner" : "新節點", body: "Function: \nAction: ", side }));
+      saveNetState();
+      renderNetEditor();
+      renderNetCanvas();
+      showToast("＋ 已新增節點！可在卡片中選擇連接方位", "＋ Node added! Pick its connection side in the card");
+    });
+
+    function netLoad(data) {
+      netState = {
+        nodes: data.nodes.map(normalizeNetNode),
+        settings: { ...DEFAULT_NET_SETTINGS, ...(data.settings || {}) }
+      };
+      saveNetState(); syncNetSettingsUI(); renderNetEditor(); renderNetCanvas(); syncCanvasThemePills();
+    }
+    function netReset() {
+      netLoad({ nodes: structuredClone(DEFAULT_NET_NODES), settings: { ...DEFAULT_NET_SETTINGS, ...(currentTheme === "dark" ? DARK_NET_COLORS : {}) } });
+      showToast("已將「協作網絡圖」還原為預設範例！", "Reset Collaboration Network to default example!");
+    }
+
+    document.getElementById("saveNetPresetBtn").addEventListener("click", () => {
+      const inp = document.getElementById("netPresetNameInput");
+      const name = inp.value.trim();
+      if (!name) { showToast("⚠️ 請先輸入存檔名稱！", "⚠️ Please enter a preset name first!"); inp.focus(); return; }
+      const presets = getNetPresets();
+      presets[name] = structuredClone(netState);
+      saveNetPresets(presets);
+      document.getElementById("netPresetSelect").value = name;
+      inp.value = "";
+      showToast(`💾 已儲存版本「${name}」！`, `💾 Saved preset "${name}"!`);
+    });
+    document.getElementById("loadNetPresetBtn").addEventListener("click", () => {
+      const name = document.getElementById("netPresetSelect").value;
+      const p = getNetPresets()[name];
+      if (!p) { showToast("⚠️ 請先選擇要載入的版本！", "⚠️ Please select a preset to load!"); return; }
+      netLoad(p);
+      showToast(`📂 已載入版本「${name}」！`, `📂 Loaded preset "${name}"!`);
+    });
+    document.getElementById("deleteNetPresetBtn").addEventListener("click", () => {
+      const name = document.getElementById("netPresetSelect").value;
+      if (!name) return;
+      const presets = getNetPresets();
+      delete presets[name];
+      saveNetPresets(presets);
+      showToast(`🗑️ 已刪除版本「${name}」`, `🗑️ Deleted preset "${name}"`);
+    });
+    document.getElementById("exportNetJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(netState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `ppt_network_config_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast("📤 已匯出 JSON 設定檔！", "📤 Exported Network JSON config!");
+    });
+    document.getElementById("importNetJsonBtn").addEventListener("click", () => document.getElementById("importNetJsonInput").click());
+    document.getElementById("importNetJsonInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.nodes)) throw new Error("bad");
+          netLoad(parsed);
+          showToast("📥 已成功匯入 JSON 設定檔！", "📥 Imported Network JSON config!");
+        } catch (err) { showToast("⚠️ JSON 檔案格式錯誤！", "⚠️ Invalid JSON file format!"); }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // keep the network editor / preset list in the chosen UI language
+    const _applyUiLangBase = applyUiLang;
+    applyUiLang = function (lang) {
+      _applyUiLangBase(lang);
+      renderNetPresetDropdown();
+      renderNetEditor();
+    };
+
+    syncNetSettingsUI();
+    renderNetEditor();
+    renderNetCanvas();
+
+    // Initialize All 4 Tabs, Theme, Language & Activate Current Tab
     applyUiTheme(currentTheme, false);
     applyUiLang(currentLang);
 
@@ -3775,6 +5741,13 @@
 
     syncCreedSettingsUI();
     renderCreedCanvas();
+
+    // Initialize Layout & Preview Constraints
+    applyPreviewCollapseUI(isPreviewCollapsed);
+    applyPreviewPinUI(isPreviewPinned);
+    applySplitLayoutUI(isSplitLayout);
+    applyPreviewHeightMode(previewHeightMode, previewHeightPx);
+    initPreviewResizer();
 
     switchTab(activeTab);
   </script>
