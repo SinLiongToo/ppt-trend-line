@@ -1862,10 +1862,11 @@
         <div class="setting-row"><label for="n_hubRadius"><span class="zh">中心圓半徑 (文字過多會自動放大)</span><span class="en">Hub Radius (auto-grows to fit text)</span></label><input type="range" id="n_hubRadius" min="90" max="260" value="150" /><span class="setting-val" id="n_hubRadiusVal">150px</span></div>
         <div class="setting-row"><label for="n_gap"><span class="zh">節點與中心的距離 (連線長度)</span><span class="en">Node ↔ Hub Distance</span></label><input type="range" id="n_gap" min="50" max="200" value="90" /><span class="setting-val" id="n_gapVal">90px</span></div>
         <div class="setting-row"><label for="n_lineWidth"><span class="zh">連接線粗細</span><span class="en">Connector Thickness</span></label><input type="range" id="n_lineWidth" min="3" max="16" value="8" /><span class="setting-val" id="n_lineWidthVal">8px</span></div>
-        <div class="setting-row"><label for="n_bodySize"><span class="zh">節點內文字級</span><span class="en">Body Font Size</span></label><input type="range" id="n_bodySize" min="11" max="24" value="15" /><span class="setting-val" id="n_bodySizeVal">15px</span></div>
-        <div class="setting-row"><label for="n_titleSize"><span class="zh">節點標題字級</span><span class="en">Node Title Size</span></label><input type="range" id="n_titleSize" min="13" max="30" value="19" /><span class="setting-val" id="n_titleSizeVal">19px</span></div>
-        <div class="setting-row"><label for="n_hubTitleSize"><span class="zh">中心圓標題字級</span><span class="en">Hub Title Size</span></label><input type="range" id="n_hubTitleSize" min="14" max="34" value="22" /><span class="setting-val" id="n_hubTitleSizeVal">22px</span></div>
-        <div class="setting-row"><label for="n_mainTitleSize"><span class="zh">頂部主標題字級</span><span class="en">Main Title Size</span></label><input type="range" id="n_mainTitleSize" min="20" max="48" value="34" /><span class="setting-val" id="n_mainTitleSizeVal">34px</span></div>
+        <div class="setting-row"><label for="n_bodySize"><span class="zh">節點內文字級</span><span class="en">Body Font Size</span></label><input type="range" id="n_bodySize" min="8" max="24" value="15" /><span class="setting-val" id="n_bodySizeVal">15px</span></div>
+        <div class="setting-row"><label for="n_titleSize"><span class="zh">節點標題字級</span><span class="en">Node Title Size</span></label><input type="range" id="n_titleSize" min="10" max="30" value="19" /><span class="setting-val" id="n_titleSizeVal">19px</span></div>
+        <div class="setting-row"><label for="n_hubTitleSize"><span class="zh">中心圓標題字級</span><span class="en">Hub Title Size</span></label><input type="range" id="n_hubTitleSize" min="10" max="34" value="22" /><span class="setting-val" id="n_hubTitleSizeVal">22px</span></div>
+        <div class="setting-row"><label for="n_hubBodySize"><span class="zh">中心圓內文字級</span><span class="en">Hub Body Size</span></label><input type="range" id="n_hubBodySize" min="8" max="28" value="15" /><span class="setting-val" id="n_hubBodySizeVal">15px</span></div>
+        <div class="setting-row"><label for="n_mainTitleSize"><span class="zh">頂部主標題字級</span><span class="en">Main Title Size</span></label><input type="range" id="n_mainTitleSize" min="14" max="48" value="34" /><span class="setting-val" id="n_mainTitleSizeVal">34px</span></div>
         <div class="setting-row"><label for="n_showHudDecor"><span class="zh">顯示框角 HUD 裝飾與中心圓光環</span><span class="en">Show HUD Corners &amp; Hub Rings</span></label><input type="checkbox" id="n_showHudDecor" checked /></div>
       </div>
     </div>
@@ -5182,6 +5183,7 @@
       n_bodySize: 15,
       n_titleSize: 19,
       n_hubTitleSize: 22,
+      n_hubBodySize: 15,
       n_mainTitleSize: 34,
       n_showHudDecor: true
     };
@@ -5202,6 +5204,7 @@
         side: ["top", "bottom", "left", "right"].includes(n.side) ? n.side : "right",
         borderStyle: n.borderStyle || "solid",
         inverted: !!n.inverted,
+        fontSize: n.fontSize ?? "",
         lineStyle: n.lineStyle === "dashed" ? "dashed" : "solid",
         linkTo: n.linkTo === undefined || n.linkTo === null ? "" : String(n.linkTo)
       };
@@ -5340,15 +5343,19 @@
       const c = netState.settings;
       const font = c.n_fontFamily || DEFAULT_NET_SETTINGS.n_fontFamily;
       const bw = c.n_boxWidth, padX = 16, padY = 13, gapG = 24, pad = 40;
-      const bodyLH = Math.round(c.n_bodySize * 1.4);
+      const hubBS = c.n_hubBodySize || c.n_bodySize;
+      const bodyLH = Math.round(hubBS * 1.4);
       const titleLH = Math.round(c.n_titleSize * 1.35);
       const gap = c.n_gap;
 
       const measured = netState.nodes.map((nd, i) => {
-        const titleLines = nd.title.trim() ? netWrapSegs(ctx, [{ text: nd.title, bold: true }], bw - padX * 2, c.n_titleSize, font) : [];
-        const lines = netBodyLines(ctx, nd.body, bw - padX * 2, c.n_bodySize, font);
-        const h = padY * 2 + titleLines.length * titleLH + (titleLines.length && lines.length ? 8 : 0) + lines.length * bodyLH;
-        return { nd, i, titleLines, lines, h: Math.max(h, 44), x: 0, y: 0 };
+        const fs = parseFloat(nd.fontSize) || 0;
+        const bs = fs || c.n_bodySize, ts = fs ? fs + 4 : c.n_titleSize;
+        const tLH = Math.round(ts * 1.35), bLH = Math.round(bs * 1.4);
+        const titleLines = nd.title.trim() ? netWrapSegs(ctx, [{ text: nd.title, bold: true }], bw - padX * 2, ts, font) : [];
+        const lines = netBodyLines(ctx, nd.body, bw - padX * 2, bs, font);
+        const h = padY * 2 + titleLines.length * tLH + (titleLines.length && lines.length ? 8 : 0) + lines.length * bLH;
+        return { nd, i, titleLines, lines, bs, ts, tLH, bLH, h: Math.max(h, 44), x: 0, y: 0 };
       });
       const groups = { top: [], bottom: [], left: [], right: [] };
       measured.forEach(m => groups[m.nd.side].push(m));
@@ -5358,7 +5365,7 @@
       const hubWrapW = R * 1.5;
       const hubTitleLH = Math.round(c.n_hubTitleSize * 1.3);
       const hubTitleLines = c.n_hubTitle.trim() ? netWrapSegs(ctx, [{ text: c.n_hubTitle, bold: true }], hubWrapW, c.n_hubTitleSize, font) : [];
-      const hubBodyLines = netBodyLines(ctx, c.n_hubBody, hubWrapW, c.n_bodySize, font);
+      const hubBodyLines = netBodyLines(ctx, c.n_hubBody, hubWrapW, hubBS, font);
       const hubTextH = hubTitleLines.length * hubTitleLH + (hubTitleLines.length && hubBodyLines.length ? 12 : 0) + hubBodyLines.length * bodyLH;
       R = Math.max(R, Math.ceil(hubTextH / 2 / 0.74));
 
@@ -5367,7 +5374,7 @@
       const rowH = arr => arr.reduce((s, m) => Math.max(s, m.h), 0);
 
       const hasHeader = c.n_mainTitle.trim().length > 0;
-      const headerH = hasHeader ? Math.round(c.n_mainTitleSize * 1.3) + 22 : 0;
+      let headerH = 0;
       const topH = rowH(groups.top), bottomH = rowH(groups.bottom);
       const centerW = Math.max(2 * R + 60, rowW(groups.top), rowW(groups.bottom));
       const midH = Math.max(2 * R + 60, stackH(groups.left), stackH(groups.right));
@@ -5377,6 +5384,9 @@
       const bottomBlock = groups.bottom.length ? bottomH + gap : 0;
 
       const W = Math.round(pad * 2 + leftW + gapL + centerW + gapR + rightW);
+      const mainLH = Math.round(c.n_mainTitleSize * 1.25);
+      const mainTitleLines = hasHeader ? netWrapSegs(ctx, [{ text: c.n_mainTitle, bold: true }], W - pad * 2, c.n_mainTitleSize, font) : [];
+      headerH = hasHeader ? mainTitleLines.length * mainLH + 22 : 0;
       const H = Math.round(pad + headerH + topBlock + midH + bottomBlock + pad);
       const cx = pad + leftW + gapL + centerW / 2;
       const cy = pad + headerH + topBlock + midH / 2;
@@ -5403,7 +5413,7 @@
         ctx.textAlign = "left"; ctx.textBaseline = "top";
         ctx.font = `800 ${c.n_mainTitleSize}px ${font}`;
         ctx.fillStyle = c.n_primaryColor;
-        ctx.fillText(c.n_mainTitle, pad, pad);
+        netDrawLines(ctx, mainTitleLines, pad, pad, mainLH, c.n_mainTitleSize, font, c.n_primaryColor, "left");
       }
 
       // positions
@@ -5498,7 +5508,7 @@
       let ty = cy - hubTextH / 2;
       netDrawLines(ctx, hubTitleLines, cx, ty, hubTitleLH, c.n_hubTitleSize, font, c.n_hubTextColor, "center");
       ty += hubTitleLines.length * hubTitleLH + (hubTitleLines.length && hubBodyLines.length ? 12 : 0);
-      netDrawLines(ctx, hubBodyLines, cx, ty, bodyLH, c.n_bodySize, font, c.n_hubTextColor, "center");
+      netDrawLines(ctx, hubBodyLines, cx, ty, bodyLH, hubBS, font, c.n_hubTextColor, "center");
 
       // node boxes
       measured.forEach(m => {
@@ -5511,9 +5521,9 @@
         ctx.stroke(); ctx.setLineDash([]);
         const txt = nd.inverted ? c.n_invertTextColor : c.n_textColor;
         let y = m.y + padY;
-        netDrawLines(ctx, m.titleLines, m.x + bw / 2, y, titleLH, c.n_titleSize, font, nd.inverted ? c.n_invertTextColor : c.n_primaryColor, "center");
-        y += m.titleLines.length * titleLH + (m.titleLines.length && m.lines.length ? 8 : 0);
-        netDrawLines(ctx, m.lines, m.x + padX, y, bodyLH, c.n_bodySize, font, txt, "left");
+        netDrawLines(ctx, m.titleLines, m.x + bw / 2, y, m.tLH, m.ts, font, nd.inverted ? c.n_invertTextColor : c.n_primaryColor, "center");
+        y += m.titleLines.length * m.tLH + (m.titleLines.length && m.lines.length ? 8 : 0);
+        netDrawLines(ctx, m.lines, m.x + padX, y, m.bLH, m.bs, font, txt, "left");
         if (c.n_showHudDecor) {
           ctx.strokeStyle = c.n_accentColor; ctx.lineWidth = 3.5; ctx.lineCap = "butt";
           ctx.beginPath(); ctx.moveTo(m.x - 3, m.y + 14); ctx.lineTo(m.x - 3, m.y - 3); ctx.lineTo(m.x + 14, m.y - 3); ctx.stroke();
@@ -5569,6 +5579,8 @@
           <div class="field-group">
             <label><span class="zh">節點標題</span><span class="en">Node Title</span></label>
             <input type="text" data-nfield="title" data-idx="${idx}" value="${escapeHtml(nd.title)}" />
+            <label style="margin-top:6px;"><span class="zh">🔤 此節點字級 (px，留空 = 跟隨全域；標題自動 +4)</span><span class="en">🔤 Font size for this node (px, blank = global; title = +4)</span></label>
+            <input type="number" min="8" max="40" data-nfield="fontSize" data-idx="${idx}" value="${escapeHtml(String(nd.fontSize))}" placeholder="auto" />
           </div>
           <div class="field-group">
             <label><span class="zh">內文 (每行一段；「Function: …」「Action: …」開頭自動粗體)</span><span class="en">Body (one paragraph per line; "Function: …" / "Action: …" lead-ins auto-bold)</span></label>
